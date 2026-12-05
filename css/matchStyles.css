@@ -98,6 +98,12 @@ html, body { height: 100%; }
 }
 .playersTitle { color: #2EC56D; margin-bottom: 10px; }
 .playersList { display: flex; flex-direction: column; gap: 12px; }
+.playersEmpty {
+    color: #8DEEB5;
+    text-align: center;
+    padding: 30px 0;
+    font-size: 18px;
+}
 .playerCard {
     display: flex;
     justify-content: space-between;
