@@ -101,21 +101,21 @@ html, body {
 }
 .avatarEditButton {
     width: 100%;
-    padding: 5px 8px;
-    border: 1px solid #2A2A2A;
+    padding: 6px 10px;
+    border: 1px solid transparent;
     border-radius: 6px;
-    background: #121212;
-    color: #8DEEB5;
+    background: #2EC56D;
+    color: #101010;
     font-family: inherit;
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
     appearance: none;
-    transition: color 0.2s, border-color 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
 .avatarEditButton:hover,
 .avatarEditButton:focus-visible {
-    color: #2EC56D;
-    border-color: #2EC56D;
+    background: #25A85B;
     outline: none;
 }
 .avatarEditButton:disabled {
@@ -130,7 +130,7 @@ html, body {
     min-width: 0;
 }
 .accountNickname { color: #2EC56D; font-size: 24px; overflow-wrap: anywhere; }
-.accountUsername { color: #B3B3B3; font-size: 14px; }
+.accountUsername { color: #C9C9C9; font-size: 14px; }
 .accountEmail { color: #8DEEB5; overflow-wrap: anywhere; }
 .accountBio { color: #EAEAEA; font-size: 15px; line-height: 1.35; max-width: 440px; overflow-wrap: anywhere; }
 .accountDecency { color: #8DEEB5; display: flex; align-items: center; gap: 8px; }
@@ -140,12 +140,13 @@ html, body {
     max-width: 100%;
     margin-top: 6px;
     padding: 6px 10px;
-    border: 1px solid #2EC56D;
+    border: 1px solid transparent;
     border-radius: 6px;
-    background: transparent;
-    color: #2EC56D;
+    background: #2EC56D;
+    color: #101010;
     font-family: inherit;
     font-size: 14px;
+    font-weight: 500;
     text-align: center;
     cursor: pointer;
     appearance: none;
@@ -153,8 +154,7 @@ html, body {
 }
 .profileEditButton:hover,
 .profileEditButton:focus-visible {
-    background: #2EC56D;
-    color: #101010;
+    background: #25A85B;
     outline: none;
 }
 .profileEditButton:disabled {
@@ -204,13 +204,25 @@ html, body {
 .storeLogo { width: 28px; height: 28px; }
 .storeName { color: #EAEAEA; font-weight: 600; }
 .storeStatus { color: #8DEEB5; overflow-wrap: anywhere; }
-.storeStatus.notSynced { color: #B3B3B3; }
+.storeStatus.notSynced { color: #D9D9D9; }
 .storeStatus.synced { color: #2EC56D; }
 .syncAction {
     margin-left: auto;
-    color: #2EC56D;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: #2EC56D;
+    color: #101010;
     font-size: 14px;
+    font-weight: 500;
     white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.syncAction:hover,
+.syncAction:focus-visible {
+    background: #25A85B;
+    outline: none;
 }
 
 /* Друзья справа */
@@ -238,7 +250,7 @@ html, body {
 
 .friendsTitle { color: #2EC56D; margin-bottom: 10px; text-align: center; }
 .friendsList { display: flex; flex-direction: column; }
-.friendsEmpty { color: #B3B3B3; text-align: center; padding: 12px 4px; font-size: 15px; }
+.friendsEmpty { color: #D9D9D9; text-align: center; padding: 12px 4px; font-size: 15px; }
 .friendItem { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid #2A2A2A; min-width: 0; }
 .friendAvatar { width: 32px; height: 32px; object-fit: cover; flex: 0 0 auto; }
 .friendName { color: #EAEAEA; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -259,7 +271,7 @@ html, body {
     gap: 12px;
     flex-wrap: wrap;
 }
-.gamesHint { color: #B3B3B3; font-size: 14px; }
+.gamesHint { color: #D9D9D9; font-size: 14px; }
 .gamesEmpty { color: #B3B3B3; padding: 8px 0; }
 .gamesGrid {
     display: grid;
@@ -349,6 +361,8 @@ html, body {
     background: #1A1A1A;
     color: #EAEAEA;
     overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    outline: none;
 }
 .accountDialog::backdrop {
     background: rgba(0, 0, 0, 0.65);
@@ -374,7 +388,8 @@ html, body {
     font-size: 14px;
 }
 .formField input,
-.formField textarea {
+.formField textarea,
+.formField select {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #2A2A2A;
@@ -384,9 +399,11 @@ html, body {
     font-family: inherit;
     font-size: 15px;
     resize: vertical;
+    appearance: none;
 }
 .formField input:focus,
-.formField textarea:focus {
+.formField textarea:focus,
+.formField select:focus {
     border-color: #2EC56D;
     outline: none;
 }

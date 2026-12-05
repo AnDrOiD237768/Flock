@@ -54,3 +54,4 @@ Then open `http://localhost:8000/html/index.html`. Deploy the whole repository (
 - Never commit `js/config.js` or any Supabase service-role/secret key. Only the publishable/anon key belongs in browser code.
 - Keep RLS enabled on every table and verify policies for both the `anon` and `authenticated` roles before relying on a query.
 - Before adding any JavaScript or backend logic, discuss the architecture in Plan mode first.
+- Do not run headless browser tests or osascript checks; the user will test changes manually in the browser.
