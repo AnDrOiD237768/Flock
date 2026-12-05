@@ -50,11 +50,14 @@
 
         <!-- Блок списка игроков -->
         <div id="players">
-            <h1 class="playersTitle">Игроки</h1>
+            <div class="playersHeader">
+                <h1 class="playersTitle">Игроки</h1>
+                <button type="button" id="createLobbyBtn" class="buttonPrimary" hidden>Создать анкету</button>
+            </div>
             <div class="playersList" id="playersList"></div>
 
             <template id="playerCardTemplate">
-                <div class="playerCard">
+                <div class="playerCard" data-lobby-id="" data-owner-id="">
                     <div class="playerLeft">
                         <img src="../img/206467454_10953798.png" class="playerAvatar" alt="avatar">
                         <div class="playerText">
@@ -65,12 +68,53 @@
                             </div>
                         </div>
                     </div>
-                    <a href="flockChat.html" class="openChatBtn">Открыть чат</a>
+                    <div class="playerActions">
+                        <button type="button" class="closeLobbyBtn" hidden>Закрыть анкету</button>
+                        <a href="flockChat.html" class="openChatBtn">Открыть чат</a>
+                    </div>
                 </div>
             </template>
 
             <div id="playersEmpty" class="playersEmpty" hidden>Анкет по заданным фильтрам пока нет</div>
         </div>
+
+        <!-- Диалог создания анкеты -->
+        <dialog id="createLobbyDialog" class="matchDialog" aria-labelledby="createLobbyDialogTitle">
+            <form id="createLobbyForm" class="matchForm" novalidate>
+                <h2 class="dialogTitle" id="createLobbyDialogTitle">Создать анкету</h2>
+                <label class="formField" for="lobbyGame">
+                    <span class="formLabel">Игра</span>
+                    <select id="lobbyGame" name="game_id" required></select>
+                </label>
+                <label class="formField" for="lobbyTitle">
+                    <span class="formLabel">Заголовок анкеты</span>
+                    <input id="lobbyTitle" name="title" type="text" maxlength="100" required placeholder="Например: ищем снайпера в комп">
+                </label>
+                <label class="formField" for="lobbyDescription">
+                    <span class="formLabel">Кого ищем / описание</span>
+                    <textarea id="lobbyDescription" name="description" rows="4" maxlength="2000" placeholder="Расскажите, с кем хотите сыграть…"></textarea>
+                </label>
+                <label class="formField" for="lobbyLanguage">
+                    <span class="formLabel">Язык общения</span>
+                    <select id="lobbyLanguage" name="language" required>
+                        <option value="ru">Русский</option>
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                        <option value="de">Deutsch</option>
+                        <option value="fr">Français</option>
+                    </select>
+                </label>
+                <label class="formField" for="lobbySlots">
+                    <span class="formLabel">Количество мест</span>
+                    <input id="lobbySlots" name="slots_total" type="number" min="1" max="100" value="5">
+                </label>
+                <p class="formMessage" id="createLobbyMessage" role="alert" hidden></p>
+                <div class="dialogActions">
+                    <button type="button" class="buttonSecondary" data-close-dialog>Отмена</button>
+                    <button type="submit" class="buttonPrimary" id="createLobbySubmit">Опубликовать</button>
+                </div>
+            </form>
+        </dialog>
     </section>
     <!--Подвал: рендерится из js/components/footer.js-->
     <footer id="footerContent"></footer>

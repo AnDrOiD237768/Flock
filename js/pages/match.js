@@ -1,5 +1,6 @@
 import '../bootstrap.js';
 import { supabase, isSupabaseConfigured } from '../supabase.js';
+import { getSession } from '../auth.js';
 import { debounce, toast } from '../lib/dom.js';
 
 const DEFAULT_AVATAR = '../img/playerAvatar.svg';
@@ -16,13 +17,26 @@ const elements = {
     template: document.getElementById('playerCardTemplate'),
     playersList: document.getElementById('playersList'),
     playersEmpty: document.getElementById('playersEmpty'),
+    createLobbyBtn: document.getElementById('createLobbyBtn'),
+    createLobbyDialog: document.getElementById('createLobbyDialog'),
+    createLobbyForm: document.getElementById('createLobbyForm'),
+    createLobbySubmit: document.getElementById('createLobbySubmit'),
+    createLobbyMessage: document.getElementById('createLobbyMessage'),
+    lobbyGame: document.getElementById('lobbyGame'),
+    lobbyTitle: document.getElementById('lobbyTitle'),
+    lobbyDescription: document.getElementById('lobbyDescription'),
+    lobbyLanguage: document.getElementById('lobbyLanguage'),
+    lobbySlots: document.getElementById('lobbySlots'),
     gameCheckboxes: document.querySelectorAll('#filters [data-filter="game"]'),
     decencyCheckboxes: document.querySelectorAll('#filters [data-filter="decency"]'),
     languageCheckboxes: document.querySelectorAll('#filters [data-filter="language"]'),
 };
 
 const state = {
+    games: [],
     gamesBySlug: new Map(),
+    user: null,
+    userLanguage: 'ru',
 };
 
 function formatDecency(value) {
@@ -52,16 +66,32 @@ async function loadGames() {
 
     const { data, error } = await supabase
         .from('games')
-        .select('id, slug')
+        .select('id, slug, name')
         .eq('is_active', true)
-        .order('sort_order', { ascending: true });
+        .order('sort_order', { ascending: true })
+        .order('name', { ascending: true });
 
     if (error) {
         console.error('[match] Не удалось загрузить справочник игр:', error);
         return;
     }
 
-    state.gamesBySlug = new Map((data ?? []).map((game) => [game.slug, game.id]));
+    state.games = data ?? [];
+    state.gamesBySlug = new Map(state.games.map((game) => [game.slug, game.id]));
+    renderGameSelect();
+}
+
+function renderGameSelect() {
+    const select = elements.lobbyGame;
+    if (!select) return;
+
+    select.innerHTML = '<option value="">Выберите игру</option>';
+    for (const game of state.games) {
+        const option = document.createElement('option');
+        option.value = game.id;
+        option.textContent = game.name;
+        select.append(option);
+    }
 }
 
 function readFilters() {
@@ -116,7 +146,7 @@ async function loadLobbies() {
 
             if (filters.decencyRanges.length > 0) {
                 const decencyFilter = filters.decencyRanges
-                    .map((r) => `decency_score.gte.${r.min}.and.decency_score.lte.${r.max}`)
+                    .map((r) => `and(decency_score.gte.${r.min},decency_score.lte.${r.max})`)
                     .join(',');
                 profileQuery = profileQuery.or(decencyFilter);
             }
@@ -138,7 +168,7 @@ async function loadLobbies() {
         let lobbyQuery = supabase
             .from('lobbies')
             .select(
-                'id, title, owner:profiles(username, display_name, avatar_url, language, decency_score), game:games(name, logo_url, slug), created_at',
+                'id, owner_id, title, owner:profiles!lobbies_owner_id_fkey(username, display_name, avatar_url, language, decency_score), game:games(name, logo_url, slug), created_at',
             )
             .eq('status', 'open')
             .order('created_at', { ascending: false });
@@ -181,7 +211,22 @@ function renderLobbies(lobbies) {
 
     for (const lobby of lobbies) {
         const owner = (lobby && lobby.owner) || {};
+        const isOwn = state.user && lobby.owner_id === state.user.id;
         const node = elements.template.content.firstElementChild.cloneNode(true);
+
+        node.dataset.lobbyId = lobby.id;
+        node.dataset.ownerId = lobby.owner_id;
+
+        const closeBtn = node.querySelector('.closeLobbyBtn');
+        const chatBtn = node.querySelector('.openChatBtn');
+
+        if (isOwn) {
+            closeBtn.hidden = false;
+            chatBtn.hidden = true;
+        } else {
+            closeBtn.hidden = true;
+            chatBtn.hidden = false;
+        }
 
         const avatar = node.querySelector('.playerAvatar');
         setAvatar(avatar, owner.avatar_url);
@@ -208,6 +253,218 @@ function renderLobbies(lobbies) {
     }
 }
 
+function clearCreateMessage() {
+    if (!elements.createLobbyMessage) return;
+    elements.createLobbyMessage.textContent = '';
+    elements.createLobbyMessage.hidden = true;
+}
+
+function showCreateMessage(text) {
+    if (!elements.createLobbyMessage) return;
+    elements.createLobbyMessage.textContent = text;
+    elements.createLobbyMessage.hidden = false;
+}
+
+function setCreateButtonBusy(busy) {
+    if (!elements.createLobbySubmit) return;
+    elements.createLobbySubmit.disabled = busy;
+    elements.createLobbySubmit.textContent = busy ? 'Публикуем…' : 'Опубликовать';
+}
+
+function openCreateDialog() {
+    if (!elements.createLobbyDialog) return;
+    elements.createLobbyForm.reset();
+    elements.lobbySlots.value = 5;
+    if (state.userLanguage) {
+        elements.lobbyLanguage.value = state.userLanguage;
+    }
+    clearCreateMessage();
+    elements.createLobbyDialog.showModal();
+}
+
+async function handleCreateSubmit(event) {
+    event.preventDefault();
+    if (!state.user) return;
+
+    const gameId = elements.lobbyGame.value;
+    if (!gameId) {
+        showCreateMessage('Выберите игру.');
+        return;
+    }
+
+    setCreateButtonBusy(true);
+    clearCreateMessage();
+
+    try {
+        const { error } = await supabase
+            .from('lobbies')
+            .insert({
+                owner_id: state.user.id,
+                game_id: gameId,
+                title: elements.lobbyTitle.value.trim(),
+                description: elements.lobbyDescription.value.trim() || null,
+                language: elements.lobbyLanguage.value,
+                slots_total: Number(elements.lobbySlots.value) || 5,
+                status: 'open',
+            });
+
+        if (error) throw error;
+
+        elements.createLobbyDialog.close();
+        toast('Анкета опубликована.', { type: 'info', duration: 3000 });
+        loadLobbies();
+    } catch (error) {
+        console.error('[match] Не удалось создать анкету:', error);
+        showCreateMessage('Не удалось создать анкету. Попробуйте ещё раз.');
+    } finally {
+        setCreateButtonBusy(false);
+    }
+}
+
+async function loadUserProfile() {
+    if (!state.user) return;
+
+    const { data, error } = await supabase
+        .from('profiles')
+        .select('language')
+        .eq('id', state.user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error('[match] Не удалось загрузить язык профиля:', error);
+        return;
+    }
+
+    if (data?.language) {
+        state.userLanguage = data.language;
+    }
+}
+
+/* Находит существующий личный диалог с пользователем или создаёт новый. */
+async function getOrCreateDirectConversation(otherUserId) {
+    const { data: memberships, error: mError } = await supabase
+        .from('conversation_members')
+        .select('conversation_id')
+        .eq('profile_id', state.user.id);
+
+    if (mError) throw mError;
+
+    const conversationIds = (memberships ?? []).map((m) => m.conversation_id);
+
+    for (const convId of conversationIds) {
+        const { data: conv, error: cError } = await supabase
+            .from('conversations')
+            .select('id, kind')
+            .eq('id', convId)
+            .eq('kind', 'direct')
+            .single();
+
+        if (cError || !conv) continue;
+
+        const { data: members, error: memError } = await supabase
+            .from('conversation_members')
+            .select('profile_id')
+            .eq('conversation_id', convId);
+
+        if (memError) throw memError;
+
+        if ((members ?? []).some((m) => m.profile_id === otherUserId)) {
+            return convId;
+        }
+    }
+
+    const { data: created, error: createError } = await supabase
+        .from('conversations')
+        .insert({ kind: 'direct', created_by: state.user.id })
+        .select('id')
+        .single();
+
+    if (createError) throw createError;
+
+    const { error: membersError } = await supabase
+        .from('conversation_members')
+        .insert([
+            { conversation_id: created.id, profile_id: state.user.id },
+            { conversation_id: created.id, profile_id: otherUserId },
+        ]);
+
+    if (membersError) throw membersError;
+
+    return created.id;
+}
+
+function bindCardActions() {
+    elements.playersList.addEventListener('click', async (event) => {
+        const chatBtn = event.target.closest('.openChatBtn');
+        if (chatBtn) {
+            event.preventDefault();
+
+            const card = chatBtn.closest('.playerCard');
+            const ownerId = card?.dataset.ownerId;
+            if (!ownerId) return;
+
+            if (!state.user) {
+                window.location.replace('loginPage.html?mode=login&next=matchPage.html');
+                return;
+            }
+
+            try {
+                const conversationId = await getOrCreateDirectConversation(ownerId);
+                window.location.href = `flockChat.html?conversation=${conversationId}`;
+            } catch (error) {
+                console.error('[match] Не удалось открыть чат:', error);
+                toast('Не удалось открыть чат. Попробуйте ещё раз.', {
+                    type: 'error',
+                    duration: 5000,
+                });
+            }
+            return;
+        }
+
+        const closeBtn = event.target.closest('.closeLobbyBtn');
+        if (closeBtn) {
+            const card = closeBtn.closest('.playerCard');
+            const lobbyId = card?.dataset.lobbyId;
+            if (!lobbyId || !state.user) return;
+
+            if (!window.confirm('Закрыть анкету?')) return;
+
+            try {
+                const { error } = await supabase
+                    .from('lobbies')
+                    .update({ status: 'closed' })
+                    .eq('id', lobbyId)
+                    .eq('owner_id', state.user.id);
+
+                if (error) throw error;
+
+                toast('Анкета закрыта.', { type: 'info', duration: 3000 });
+                loadLobbies();
+            } catch (error) {
+                console.error('[match] Не удалось закрыть анкету:', error);
+                toast('Не удалось закрыть анкету. Попробуйте ещё раз.', {
+                    type: 'error',
+                    duration: 5000,
+                });
+            }
+        }
+    });
+}
+
+function bindCreateLobby() {
+    if (!elements.createLobbyBtn || !elements.createLobbyDialog) return;
+
+    elements.createLobbyBtn.addEventListener('click', openCreateDialog);
+
+    elements.createLobbyDialog.addEventListener('click', (event) => {
+        if (event.target === elements.createLobbyDialog) {
+            elements.createLobbyDialog.close();
+        }
+    });
+
+    elements.createLobbyForm.addEventListener('submit', handleCreateSubmit);
+}
+
 function bindFilters() {
     const allCheckboxes = [
         ...elements.gameCheckboxes,
@@ -226,8 +483,19 @@ function bindFilters() {
 
 async function init() {
     await loadGames();
+
+    const session = await getSession();
+    state.user = session?.user ?? null;
+
+    if (state.user) {
+        elements.createLobbyBtn.hidden = false;
+        await loadUserProfile();
+    }
+
     loadLobbies();
     bindFilters();
+    bindCreateLobby();
+    bindCardActions();
 }
 
 init();

@@ -97,6 +97,13 @@ html, body { height: 100%; }
     padding: 16px;
 }
 .playersTitle { color: #2EC56D; margin-bottom: 10px; }
+.playersHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 12px;
+}
 .playersList { display: flex; flex-direction: column; gap: 12px; }
 .playersEmpty {
     color: #8DEEB5;
@@ -117,6 +124,25 @@ html, body { height: 100%; }
 .playerText { display: flex; flex-direction: column; gap: 4px; }
 .playerNick { color: #EAEAEA; font-weight: 600; }
 .playerMeta { color: #8DEEB5; display: flex; gap: 10px; }
+.playerActions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.closeLobbyBtn {
+    background: transparent;
+    border: 1px solid #2A2A2A;
+    color: #EAEAEA;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+.closeLobbyBtn:hover {
+    border-color: #8DEEB5;
+    color: #8DEEB5;
+}
 .openChatBtn {
     background: #2EC56D;
     color: #0B0B0B;
@@ -145,4 +171,116 @@ html, body { height: 100%; }
 .contacts {
     display: inline;
     text-align: center;  
+}
+
+/* Диалог создания анкеты */
+.matchDialog {
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid #2A2A2A;
+    border-radius: 12px;
+    background: #1A1A1A;
+    color: #EAEAEA;
+    overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    outline: none;
+}
+.matchDialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+}
+.matchForm {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+}
+.dialogTitle {
+    color: #2EC56D;
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0;
+}
+.formField {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.formLabel {
+    color: #8DEEB5;
+    font-size: 14px;
+}
+.formField input,
+.formField textarea,
+.formField select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #2A2A2A;
+    border-radius: 8px;
+    background: #121212;
+    color: #EAEAEA;
+    font-family: inherit;
+    font-size: 15px;
+    resize: vertical;
+    appearance: none;
+}
+.formField input:focus,
+.formField textarea:focus,
+.formField select:focus {
+    border-color: #2EC56D;
+    outline: none;
+}
+.formField input::placeholder,
+.formField textarea::placeholder {
+    color: #5A5A5A;
+}
+.formMessage {
+    color: #FFB4B4;
+    font-size: 14px;
+}
+.dialogActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 4px;
+}
+.buttonPrimary,
+.buttonSecondary,
+.buttonDanger {
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    appearance: none;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.buttonPrimary {
+    background: #2EC56D;
+    color: #101010;
+}
+.buttonPrimary:hover,
+.buttonPrimary:focus-visible {
+    background: #25A85B;
+    outline: none;
+}
+.buttonSecondary {
+    background: transparent;
+    border-color: #2A2A2A;
+    color: #EAEAEA;
+}
+.buttonSecondary:hover,
+.buttonSecondary:focus-visible {
+    border-color: #8DEEB5;
+    color: #8DEEB5;
+    outline: none;
+}
+.buttonPrimary:disabled,
+.buttonSecondary:disabled,
+.buttonDanger:disabled {
+    opacity: 0.5;
+    cursor: default;
 }

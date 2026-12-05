@@ -55,3 +55,9 @@ Then open `http://localhost:8000/html/index.html`. Deploy the whole repository (
 - Keep RLS enabled on every table and verify policies for both the `anon` and `authenticated` roles before relying on a query.
 - Before adding any JavaScript or backend logic, discuss the architecture in Plan mode first.
 - Do not run headless browser tests or osascript checks; the user will test changes manually in the browser.
+## Code Quality & Self-Check Rules
+- Before finishing any task, verify JS syntax using `osascript -l JavaScript` (wrapping the code) and check that every `getElementById`/`querySelector` matches an existing element in the target HTML.
+- Supabase PostgREST rules:
+  - Always specify explicit foreign key names when embedding tables with multiple FKs (e.g., `owner:profiles!lobbies_owner_id_fkey(...)`).
+  - Inside `.or(...)`, always use `and(col.gte.X,col.lte.Y)` syntax for ranges, never raw parentheses around single conditions.
+- Keep diffs minimal and focused; do not rewrite working parts of files unnecessarily.
