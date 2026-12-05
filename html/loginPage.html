@@ -18,32 +18,34 @@
     <section id="mainContent">
         <div class="authContainer">
             <div class="authCard">
-                <h1 class="authTitle">Регистрация</h1>
-                <form class="authForm">
-                    <label class="authField">
+                <h1 class="authTitle" id="authTitle">Регистрация</h1>
+                <form class="authForm" id="authForm" novalidate>
+                    <label class="authField" id="usernameField">
                         <span>Ник</span>
-                        <input type="text" placeholder="Введите ник" required>
+                        <input type="text" id="authUsername" name="username" placeholder="Введите ник" autocomplete="username" minlength="3" maxlength="24" required>
                     </label>
                     <label class="authField">
                         <span>Электронная почта</span>
-                        <input type="email" placeholder="name@example.com" required>
+                        <input type="email" id="authEmail" name="email" placeholder="name@example.com" autocomplete="email" required>
                     </label>
                     <label class="authField">
                         <span>Пароль</span>
-                        <input type="password" placeholder="Введите пароль" required>
+                        <input type="password" id="authPassword" name="password" placeholder="Введите пароль" autocomplete="new-password" minlength="6" required>
                     </label>
-                    <label class="authField">
+                    <label class="authField" id="confirmPasswordField">
                         <span>Повторите пароль</span>
-                        <input type="password" placeholder="Повторите пароль" required>
+                        <input type="password" id="authPasswordConfirm" name="passwordConfirm" placeholder="Повторите пароль" autocomplete="new-password" minlength="6" required>
                     </label>
 
+                    <p class="authMessage" id="authMessage" role="alert" aria-live="assertive" hidden></p>
+
                     <div class="switchAuth">
-                        <span>Уже есть аккаунт?</span>
-                        <button class="linkButton" type="button">Войти</button>
+                        <span id="authSwitchText">Уже есть аккаунт?</span>
+                        <button class="linkButton" id="authSwitchButton" type="button">Войти</button>
                     </div>
 
                     <div class="authActions">
-                        <button class="primaryButton" type="submit">Зарегистрироваться</button>
+                        <button class="primaryButton" id="authSubmit" type="submit">Зарегистрироваться</button>
                     </div>
                 </form>
             </div>

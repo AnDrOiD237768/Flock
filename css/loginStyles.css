@@ -73,6 +73,24 @@ html, body { height: 100%; }
 }
 .authField input::placeholder { color: #7A7A7A; }
 .authField input:focus { outline: none; border-color: #2EC56D; }
+.authField[hidden] { display: none; }
+
+.authMessage {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #A33;
+    background: #3A1414;
+    color: #FFB4B4;
+    font-size: 14px;
+    line-height: 1.4;
+}
+.authMessage[hidden] { display: none; }
+.authMessage.is-info {
+    border-color: #2EC56D;
+    background: #12301F;
+    color: #8DEEB5;
+}
 
 .switchAuth { display: flex; gap: 8px; justify-content: center; color: #EAEAEA; margin-top: 6px; }
 .linkButton {
@@ -91,6 +109,8 @@ html, body { height: 100%; }
     font-weight: 600; cursor: pointer;
 }
 .primaryButton:hover { background: #27ad5f; border-color: #27ad5f; }
+.primaryButton:disabled { opacity: 0.6; cursor: default; }
+.linkButton:disabled { opacity: 0.6; cursor: default; }
 #footerContent {
     background-color: black;
     width: 100%;

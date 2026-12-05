@@ -1,3 +1,9 @@
 import '../bootstrap.js';
+import { guardAuthenticatedPage } from '../lib/guards.js';
 
-// Чат. Логика появится на этапе 7.
+// Без активной сессии guard перенаправит на loginPage.html?next=flockChat.html.
+const session = await guardAuthenticatedPage();
+
+if (session) {
+    // Чат. Логика появится на этапе 7.
+}

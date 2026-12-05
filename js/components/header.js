@@ -15,8 +15,8 @@ function renderNavLinks(activePage) {
 function renderAccountLinks(user, activePage) {
     if (!user) {
         return `
-            <a href="loginPage.html">Войти</a>
-            <a href="loginPage.html">Регистрация</a>
+            <a href="loginPage.html?mode=login">Войти</a>
+            <a href="loginPage.html?mode=register">Регистрация</a>
         `;
     }
 
@@ -25,7 +25,7 @@ function renderAccountLinks(user, activePage) {
 
     return `
         <a href="accountPage.html"${activeAttrs}>Аккаунт</a>
-        <a href="#" data-action="logout">Выйти</a>
+        <a href="index.html" data-action="logout">Выйти</a>
     `;
 }
 

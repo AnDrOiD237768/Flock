@@ -1,6 +1,8 @@
 import { renderHeader } from './components/header.js';
 import { renderFooter } from './components/footer.js';
 
+let loggingOut = false;
+
 function getActivePage() {
     const file = window.location.pathname.split('/').pop();
     return file || 'index.html';
@@ -16,16 +18,22 @@ async function loadAuth() {
 }
 
 async function handleLogout() {
-    const auth = await loadAuth();
-    if (!auth) return;
+    if (loggingOut) return;
+    loggingOut = true;
 
-    const { error } = await auth.signOut();
-    if (error) {
-        console.error('[bootstrap] Не удалось выйти:', error);
-        return;
+    const auth = await loadAuth();
+
+    if (auth) {
+        const { error } = await auth.signOut();
+        if (error) {
+            console.error('[bootstrap] Не удалось завершить сессию на сервере:', error);
+        }
     }
 
-    window.location.href = 'index.html';
+    // Возвращаемся на главную в любом случае: локальная сессия уже очищена
+    // внутри auth.signOut(), а если модуль не загрузился — страница всё равно
+    // не должна оставаться на закрытом маршруте.
+    window.location.replace('index.html');
 }
 
 export async function initBootstrap() {
