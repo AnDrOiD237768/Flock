@@ -6,7 +6,8 @@ Flock is a Russian-language prototype site for a game teammate-matching service:
 
 ## Layout
 
-- `html/` — every page. The entrypoint is `html/index.html`; there is no root `index.html`. There are 7 HTML files, of which 6 are live: `index.html`, `loginPage.html`, `accountPage.html`, `matchPage.html`, `friendsPage.html`, `flockChat.html`. `mainTemplate.html` is an outdated leftover (see below).
+- `index.html` at the repository root is a redirect-only stub: it sends `/` to `html/index.html` (meta refresh + `window.location.replace`, with a no-JS fallback link). It contains no app markup — do not move the real entrypoint here.
+- `html/` — every page. The entrypoint is `html/index.html` (canonical page). There are 7 HTML files in this folder, of which 6 are live: `index.html`, `loginPage.html`, `accountPage.html`, `matchPage.html`, `friendsPage.html`, `flockChat.html`. `mainTemplate.html` is an outdated leftover (see below).
 - `css/` — one stylesheet per page: `styles.css` (index), `loginStyles.css`, `accountStyles.css`, `matchStyles.css`, `flockChatStyles.css`, `freindsStyles.css` (filename is misspelled; use it as-is).
 - `img/` — all shared images and game icons (`dotaLogo.svg`, `cs2Logo.webp`, `fortniteLogo.svg`, `LolLogo.svg`, `valorantLogo.svg`, store logos, avatars).
 - `js/` — browser modules:
@@ -43,11 +44,12 @@ ES modules and Supabase Auth require HTTP; `file://` no longer works. From the r
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000/html/index.html`. Deploy the whole repository (not only `html/`), otherwise `../css`, `../img` and `../js` break. Configure Supabase Site URL / Redirect URLs to the deployed pages.
+Then open `http://localhost:8000/` (the root stub redirects to `html/index.html`) or `http://localhost:8000/html/index.html` directly. Deploy the whole repository (not only `html/`), otherwise `../css`, `../img` and `../js` break. Configure Supabase Site URL / Redirect URLs to the deployed pages.
 
 ## Strict Agent Rules
 - DO NOT rename `freindsStyles.css` or `.right-section`/`.left-section` classes unless explicitly asked, as this will break existing pages.
 - DO NOT use `mainTemplate.html` as a reference — it is outdated. Copy page structure from a live page (`html/index.html` is the canonical one).
+- Keep the root `index.html` a redirect stub to `html/index.html`; do not move app markup there or change the redirect target to an absolute URL.
 - When modifying header, footer, or navigation links, change `js/components/header.js` / `js/components/footer.js`, not each HTML page.
 - Keep all UI text in Russian. Maintain the existing Oswald font and dark green color palette.
 - Always check relative paths: HTML-to-HTML links are bare filenames (`accountPage.html`), assets use `../css/` and `../img/` (mind exact case like `LolLogo.svg`), JS module imports use `./`, `../` from the importing module.
