@@ -1,7 +1,7 @@
 import '../bootstrap.js';
 import { guardAuthenticatedPage } from '../lib/guards.js';
 import { supabase, isSupabaseConfigured } from '../supabase.js';
-import { toast } from '../lib/dom.js';
+import { toast, isSafeImageUrl } from '../lib/dom.js';
 
 const DEFAULT_AVATAR = '../img/playerAvatar.svg';
 const MESSAGE_LIMIT = 4000;
@@ -50,7 +50,7 @@ function displayName(profile) {
 function setAvatar(img, url) {
     if (!img) return;
 
-    const source = String(url ?? '').trim() || DEFAULT_AVATAR;
+    const source = isSafeImageUrl(url) ? String(url).trim() : DEFAULT_AVATAR;
     img.onerror = () => {
         img.onerror = null;
         img.src = DEFAULT_AVATAR;
@@ -456,11 +456,14 @@ async function selectConversation(conversationId) {
     startRealtime(conversationId);
 
     try {
+        // Берём последние 200 сообщений (свежие первыми), а renderFeed()
+        // сортирует их по возрастанию времени для хронологической ленты.
         const { data, error } = await supabase
             .from('messages')
             .select('id, conversation_id, sender_id, body, created_at')
             .eq('conversation_id', conversationId)
-            .order('created_at', { ascending: true });
+            .order('created_at', { ascending: false })
+            .limit(200);
 
         if (error) throw error;
         if (token !== state.loadToken || state.activeId !== conversationId) return;

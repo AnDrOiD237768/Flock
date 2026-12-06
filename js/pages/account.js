@@ -2,7 +2,7 @@ import '../bootstrap.js';
 import { guardAuthenticatedPage } from '../lib/guards.js';
 import { supabase } from '../supabase.js';
 import { USERNAME_PATTERN } from '../auth.js';
-import { toast } from '../lib/dom.js';
+import { toast, isSafeImageUrl } from '../lib/dom.js';
 
 const DEFAULT_AVATAR = '../img/playerAvatar.svg';
 const AVATAR_BUTTON_LABEL = 'Изменить фото';
@@ -98,13 +98,6 @@ function formatDecency(value) {
     if (!Number.isFinite(score)) return '0';
 
     return String(Math.trunc(score)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-}
-
-function isSafeImageUrl(value) {
-    const url = String(value ?? '').trim();
-    if (!url || url.startsWith('//')) return false;
-
-    return /^https?:\/\//i.test(url) || /^\.\.?\//.test(url) || url.startsWith('/');
 }
 
 function setAvatar(img, url) {

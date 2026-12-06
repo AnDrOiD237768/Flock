@@ -410,8 +410,8 @@ as $$
     );
 $$;
 
--- Создатель может добавлять в личный диалог любого, а в лобби-чат — только
--- участников соответствующего лобби.
+-- Создатель может добавлять в личный диалог не больше двух участников,
+-- а в лобби-чат — только участников соответствующего лобби.
 create or replace function public.can_add_conversation_member(
     p_conversation_id uuid,
     p_profile_id uuid
@@ -428,7 +428,15 @@ as $$
         where c.id = p_conversation_id
           and c.created_by = auth.uid()
           and (
-              c.kind = 'direct'
+              (
+                  c.kind = 'direct'
+                  and (
+                      select count(*)
+                      from public.conversation_members as cm
+                      where cm.conversation_id = c.id
+                        and cm.profile_id <> p_profile_id
+                  ) < 2
+              )
               or (
                   c.kind = 'lobby'
                   and exists (
@@ -448,6 +456,7 @@ revoke all on function public.can_join_lobby(uuid) from public;
 revoke all on function public.is_conversation_member(uuid) from public;
 revoke all on function public.is_conversation_creator(uuid) from public;
 revoke all on function public.can_add_conversation_member(uuid, uuid) from public;
+revoke all on function public.can_add_conversation_member(uuid, uuid) from anon;
 
 grant execute on function public.is_lobby_member(uuid) to authenticated;
 grant execute on function public.is_lobby_owner(uuid) to authenticated;
@@ -800,20 +809,65 @@ create policy messages_delete_own
     );
 
 -- ---------------------------------------------------------------------------
+-- Права на колонки (K-1, M-1, M-2, M-3).
+--
+-- RLS ограничивает строки, а GRANT/REVOKE ниже сужают набор колонок, которые
+-- клиент может читать и менять. Supabase по умолчанию выдаёт anon и
+-- authenticated полный набор прав на таблицы public, поэтому сначала снимаем
+-- табличные INSERT/UPDATE, затем выдаём права только на нужные колонки.
+-- SELECT/DELETE не трогаем: они нужны страницам и остаются под RLS.
+-- ---------------------------------------------------------------------------
+
+-- K-1: участник диалога может обновлять только отметку прочтения.
+revoke update on public.conversation_members from authenticated;
+revoke update on public.conversation_members from anon;
+grant update (last_read_at) on public.conversation_members to authenticated;
+
+-- M-1: profiles — пользователь меняет только публичные поля профиля.
+-- decency_score, created_at и updated_at остаются недоступны клиенту.
+revoke insert, update on public.profiles from authenticated;
+revoke insert, update on public.profiles from anon;
+grant insert (id, username, display_name) on public.profiles to authenticated;
+grant update (username, display_name, avatar_url, bio, language, country_code)
+    on public.profiles to authenticated;
+
+-- M-2: linked_accounts — verified_at и created_at ставит только сервер.
+revoke insert, update on public.linked_accounts from authenticated;
+revoke insert, update on public.linked_accounts from anon;
+grant insert (profile_id, provider, external_id, display_name)
+    on public.linked_accounts to authenticated;
+grant update (external_id, display_name)
+    on public.linked_accounts to authenticated;
+
+-- M-3: friend_requests — участники заявки неизменяемы, responded_at ставит
+-- триггер set_friend_request_responded_at.
+revoke insert, update on public.friend_requests from authenticated;
+revoke insert, update on public.friend_requests from anon;
+grant insert (requester_id, addressee_id, status, message)
+    on public.friend_requests to authenticated;
+grant update (status) on public.friend_requests to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- Storage: публичный bucket avatars.
 -- Загружать/менять/удалять файлы можно только в своей папке {auth.uid()}/...
 -- ---------------------------------------------------------------------------
 
-insert into storage.buckets (id, name, public)
-values ('avatars', 'avatars', true)
-on conflict (id) do update set public = excluded.public;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+    'avatars',
+    'avatars',
+    true,
+    5242880,
+    array['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+)
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
 
+-- Публичный bucket отдаёт файлы по прямым ссылкам без SELECT-политики.
+-- Политику avatars_public_read не создаём: она разрешала листинг всех файлов.
 drop policy if exists avatars_public_read on storage.objects;
-create policy avatars_public_read
-    on storage.objects
-    for select
-    to anon, authenticated
-    using (bucket_id = 'avatars');
 
 drop policy if exists avatars_insert_own on storage.objects;
 create policy avatars_insert_own
@@ -948,3 +1002,6 @@ $$;
 revoke all on function public.get_or_create_direct_conversation(uuid) from public;
 revoke all on function public.get_or_create_direct_conversation(uuid) from anon;
 grant execute on function public.get_or_create_direct_conversation(uuid) to authenticated;
+
+-- Сбрасываем кеш схемы PostgREST, чтобы изменения прав применились сразу.
+notify pgrst, 'reload schema';

@@ -1,7 +1,7 @@
 import '../bootstrap.js';
 import { supabase, isSupabaseConfigured } from '../supabase.js';
 import { getSession } from '../auth.js';
-import { debounce, toast } from '../lib/dom.js';
+import { debounce, toast, isSafeImageUrl } from '../lib/dom.js';
 
 const DEFAULT_AVATAR = '../img/playerAvatar.svg';
 
@@ -49,10 +49,7 @@ function formatDecency(value) {
 function setAvatar(img, url) {
     if (!img) return;
 
-    const isValid = /^https?:\/\//i.test(url)
-        || /^\.\.?\//.test(url)
-        || url.startsWith('/');
-    const source = isValid ? String(url).trim() : DEFAULT_AVATAR;
+    const source = isSafeImageUrl(url) ? String(url).trim() : DEFAULT_AVATAR;
 
     img.onerror = () => {
         img.onerror = null;

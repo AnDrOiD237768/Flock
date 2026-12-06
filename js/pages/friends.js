@@ -1,7 +1,7 @@
 import '../bootstrap.js';
 import { guardAuthenticatedPage } from '../lib/guards.js';
 import { supabase, isSupabaseConfigured } from '../supabase.js';
-import { toast } from '../lib/dom.js';
+import { toast, isSafeImageUrl } from '../lib/dom.js';
 
 const DEFAULT_AVATAR = '../img/playerAvatar.svg';
 const SEARCH_LIMIT = 30;
@@ -47,7 +47,7 @@ function friendName(profile) {
 function setAvatar(img, url) {
     if (!img) return;
 
-    const source = String(url ?? '').trim() || DEFAULT_AVATAR;
+    const source = isSafeImageUrl(url) ? String(url).trim() : DEFAULT_AVATAR;
     img.onerror = () => {
         img.onerror = null;
         img.src = DEFAULT_AVATAR;
