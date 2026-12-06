@@ -6,7 +6,7 @@ Flock is a Russian-language prototype site for a game teammate-matching service:
 
 ## Layout
 
-- `index.html` at the repository root is a redirect-only stub: it sends `/` to `html/index.html` (meta refresh + `window.location.replace`, with a no-JS fallback link). It contains no app markup — do not move the real entrypoint here.
+- `index.html` at the repository root is a redirect-only stub: it sends `/` to `html/index.html` via `window.location.replace('html/index.html' + window.location.search + window.location.hash)` (preserving query string and hash so Supabase tokens survive), with a `<noscript>` fallback link. It uses no `meta refresh`. It contains no app markup — do not move the real entrypoint here.
 - `html/` — every page. The entrypoint is `html/index.html` (canonical page). There are 7 HTML files in this folder, of which 6 are live: `index.html`, `loginPage.html`, `accountPage.html`, `matchPage.html`, `friendsPage.html`, `flockChat.html`. `mainTemplate.html` is an outdated leftover (see below).
 - `css/` — one stylesheet per page: `styles.css` (index), `loginStyles.css`, `accountStyles.css`, `matchStyles.css`, `flockChatStyles.css`, `freindsStyles.css` (filename is misspelled; use it as-is).
 - `img/` — all shared images and game icons (`dotaLogo.svg`, `cs2Logo.webp`, `fortniteLogo.svg`, `LolLogo.svg`, `valorantLogo.svg`, store logos, avatars).
@@ -31,7 +31,7 @@ Flock is a Russian-language prototype site for a game teammate-matching service:
 - Header class names are inverted: `.right-section` holds the left-side nav links and `.left-section` holds the right-side links. Follow the existing markup when adding links.
 - Internal page links are bare filenames (`matchPage.html`); assets always use `../css/...` and `../img/...`. Keep that split. URLs inserted by JS into the document resolve against the HTML page, so use the same `../img/...` form for images.
 - UI copy is Russian (`lang="ru"`). Keep new user-facing text Russian, except where an existing page already uses English placeholders (e.g. account page).
-- Theme: Oswald (Google Fonts), dark palette. Header `#191919`, page background `#101010`, cards `#1A1A1A`, accent green `#2EC56D`, muted text `#8DEEB5` / `#EAEAEA`. There are no media queries; responsive behavior has not been implemented.
+- Theme: Oswald (Google Fonts), dark palette. Header `#191919`, page background `#101010`, cards `#1A1A1A`, accent green `#2EC56D`, muted text `#8DEEB5` / `#EAEAEA`. Responsive behavior is implemented in all 6 live page stylesheets with `@media (max-width: 1024px)`, `@media (max-width: 768px)` and `@media (max-width: 480px)` blocks; `js/components/header.js` provides the mobile burger menu (`navToggle` / `navOpen`), and `js/pages/chat.js` implements the mobile chat mode (list ⇄ chat switching).
 - Base reset/header/footer CSS is repeated in each page stylesheet. Extend the relevant page stylesheet rather than adding a shared file unless asked.
 - Supabase SQL is the backend source of truth. Apply changes to `supabase/0001_init.sql` / `seed.sql` first and keep the JS field/table names in sync. RLS is the security boundary: the anon key is public, so never use a service-role key in browser code and never leave a table without RLS.
 - RLS helper functions (`is_lobby_member`, `is_lobby_owner`, `can_join_lobby`, `is_conversation_member`, `is_conversation_creator`, `can_add_conversation_member`) are `security definer` to avoid recursive policy evaluation. Keep that pattern when adding cross-table policies.

@@ -5,9 +5,13 @@ import { toast } from '../lib/dom.js';
 
 const DEFAULT_AVATAR = '../img/playerAvatar.svg';
 const MESSAGE_LIMIT = 4000;
+const MOBILE_QUERY = '(max-width: 768px)';
+const mobileMedia = window.matchMedia(MOBILE_QUERY);
 
 const elements = {
+    mainContent: document.getElementById('mainContent'),
     chatHeader: document.getElementById('chatHeader'),
+    chatBack: document.getElementById('chatBack'),
     chatMessages: document.getElementById('chatMessages'),
     messagesEmpty: document.getElementById('messagesEmpty'),
     chatForm: document.getElementById('chatForm'),
@@ -61,6 +65,56 @@ function formatPreview(body) {
 function timeValue(value) {
     const parsed = Date.parse(value ?? '');
     return Number.isFinite(parsed) ? parsed : 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Мобильное переключение экранов                                     */
+/* ------------------------------------------------------------------ */
+
+function setChatView(open) {
+    if (!elements.mainContent) return;
+
+    const changed = elements.mainContent.classList.toggle('is-chat-open', open);
+    if (!changed) return;
+
+    if (open) {
+        // Панель чата могла быть скрыта через display: none — прокручиваем
+        // ленту после того, как она стала видимой.
+        requestAnimationFrame(scrollToBottom);
+        return;
+    }
+
+    // «Назад» на мобильных: убираем фокус, чтобы не висела экранная клавиатура.
+    if (elements.messageInput && document.activeElement === elements.messageInput) {
+        elements.messageInput.blur();
+    }
+}
+
+function syncViewportHeight() {
+    const root = document.documentElement;
+    const viewport = window.visualViewport;
+
+    if (!mobileMedia.matches || !viewport || viewport.scale > 1.01) {
+        root.style.removeProperty('--chat-vh');
+        return;
+    }
+
+    root.style.setProperty('--chat-vh', `${Math.round(viewport.height)}px`);
+}
+
+function bindViewportHeight() {
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncViewportHeight);
+        window.visualViewport.addEventListener('scroll', syncViewportHeight);
+    }
+
+    if (typeof mobileMedia.addEventListener === 'function') {
+        mobileMedia.addEventListener('change', syncViewportHeight);
+    } else if (typeof mobileMedia.addListener === 'function') {
+        mobileMedia.addListener(syncViewportHeight);
+    }
+
+    syncViewportHeight();
 }
 
 /* ------------------------------------------------------------------ */
@@ -378,6 +432,9 @@ async function selectConversation(conversationId) {
     const dialog = state.dialogs.find((item) => item.id === conversationId);
     if (!dialog) return;
 
+    // На мобильных сразу переключаемся на экран чата, не дожидаясь сети.
+    setChatView(true);
+
     const token = ++state.loadToken;
 
     await stopRealtime();
@@ -488,9 +545,20 @@ function bindEvents() {
         if (!block) return;
 
         const conversationId = block.dataset.conversationId;
-        if (conversationId && conversationId !== state.activeId) {
-            selectConversation(conversationId);
+        if (!conversationId) return;
+
+        // Повторный выбор активного диалога на мобильных возвращает из списка
+        // в уже открытый чат, не перезагружая его.
+        if (conversationId === state.activeId) {
+            setChatView(true);
+            return;
         }
+
+        selectConversation(conversationId);
+    });
+
+    elements.chatBack?.addEventListener('click', () => {
+        setChatView(false);
     });
 
     elements.chatForm?.addEventListener('submit', handleSend);
@@ -511,6 +579,7 @@ async function initChat(session) {
 
     state.user = session.user;
     bindEvents();
+    bindViewportHeight();
     setComposerEnabled(false);
 
     try {
@@ -529,9 +598,11 @@ async function initChat(session) {
     }
 
     const requestedId = new URLSearchParams(window.location.search).get('conversation');
-    const target = state.dialogs.find((dialog) => dialog.id === requestedId)
-        ?? state.dialogs[0]
-        ?? null;
+    const requestedDialog = state.dialogs.find((dialog) => dialog.id === requestedId) ?? null;
+    // На мобильных стартовый экран — список диалогов; чат открывается только
+    // по явному выбору или по ссылке ?conversation=...
+    const fallbackDialog = mobileMedia.matches ? null : (state.dialogs[0] ?? null);
+    const target = requestedDialog ?? fallbackDialog;
 
     if (target) {
         await selectConversation(target.id);
@@ -539,6 +610,7 @@ async function initChat(session) {
     }
 
     state.activeId = null;
+    setChatView(false);
     setComposerEnabled(false);
     updateMessagesEmpty();
 

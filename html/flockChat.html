@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/png" href="../img/flockLogo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,10 @@
     <!--Основной контент-->
     <section id="mainContent">
         <div id="chat">
-            <h1 id="chatHeader">Flock Chat</h1>
+            <div class="chatHeaderBar">
+                <button id="chatBack" class="chatBack" type="button" aria-label="Назад к диалогам">←</button>
+                <h1 id="chatHeader">Flock Chat</h1>
+            </div>
             <div id="chatMessages" class="chatMessages">
                 <p id="messagesEmpty" class="chatEmpty">Выберите диалог из списка</p>
             </div>
