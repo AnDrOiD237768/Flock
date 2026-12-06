@@ -848,3 +848,103 @@ create policy avatars_delete_own
         bucket_id = 'avatars'
         and (storage.foldername(name))[1] = auth.uid()::text
     );
+
+-- ---------------------------------------------------------------------------
+-- Realtime (этап 7): живые сообщения Flock Chat.
+--
+-- Realtime работает только для таблиц, добавленных в публикацию
+-- supabase_realtime. Скрипт идемпотентен: повторный запуск ничего не ломает.
+-- RLS на messages уже ограничивает события участниками диалога.
+-- ---------------------------------------------------------------------------
+
+do $$
+begin
+    if exists (
+        select 1 from pg_publication where pubname = 'supabase_realtime'
+    ) and not exists (
+        select 1
+        from pg_publication_tables
+        where pubname = 'supabase_realtime'
+          and schemaname = 'public'
+          and tablename = 'messages'
+    ) then
+        execute 'alter publication supabase_realtime add table public.messages';
+    end if;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Этап 7: личный диалог для двух участников.
+--
+-- RLS разрешает создателю добавить в диалог только себя, поэтому второго
+-- участника нельзя вставить напрямую с клиента. SECURITY DEFINER обходит это
+-- ограничение, но функция сама фиксирует текущего пользователя как создателя,
+-- а второго участника берёт только из аргумента.
+-- ---------------------------------------------------------------------------
+
+create or replace function public.get_or_create_direct_conversation(target_user_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    v_user_id uuid := auth.uid();
+    v_conversation_id uuid;
+begin
+    if v_user_id is null then
+        raise exception 'Требуется авторизация.' using errcode = '28000';
+    end if;
+
+    if target_user_id is null or target_user_id = v_user_id then
+        raise exception 'Некорректный участник диалога.' using errcode = '22023';
+    end if;
+
+    -- Сериализуем параллельные вызовы для одной пары пользователей, чтобы
+    -- одновременные запросы не создали два одинаковых личных диалога.
+    perform pg_advisory_xact_lock(
+        hashtextextended(
+            least(v_user_id, target_user_id)::text
+                || ':' || greatest(v_user_id, target_user_id)::text,
+            0
+        )
+    );
+
+    select c.id
+    into v_conversation_id
+    from public.conversations as c
+    join public.conversation_members as me
+        on me.conversation_id = c.id
+       and me.profile_id = v_user_id
+    join public.conversation_members as other
+        on other.conversation_id = c.id
+       and other.profile_id = target_user_id
+    where c.kind = 'direct'
+      and (
+          select count(*)
+          from public.conversation_members as cm
+          where cm.conversation_id = c.id
+      ) = 2
+    order by c.created_at asc
+    limit 1;
+
+    if v_conversation_id is not null then
+        return v_conversation_id;
+    end if;
+
+    insert into public.conversations (kind, created_by)
+    values ('direct', v_user_id)
+    returning id into v_conversation_id;
+
+    insert into public.conversation_members (conversation_id, profile_id)
+    values
+        (v_conversation_id, v_user_id),
+        (v_conversation_id, target_user_id);
+
+    return v_conversation_id;
+end;
+$$;
+
+revoke all on function public.get_or_create_direct_conversation(uuid) from public;
+revoke all on function public.get_or_create_direct_conversation(uuid) from anon;
+grant execute on function public.get_or_create_direct_conversation(uuid) to authenticated;

@@ -218,6 +218,33 @@ body {
     color: #8DEEB5;
 }
 
+/* Живой чат: активный диалог, пустые состояния и длинные превью */
+#friendsList .friendBlock {
+    cursor: pointer;
+}
+#friendsList .friendBlock.active {
+    background-color: #252525;
+    box-shadow: inset 3px 0 0 #2EC56D;
+}
+.friendTextInfo {
+    min-width: 0;
+}
+.friendTextInfo .friendNickname,
+.friendTextInfo .lastMessage {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.listEmpty {
+    padding: 24px 12px;
+    color: #8DEEB5;
+}
+.chatEmpty {
+    margin: auto;
+    padding: 24px;
+    color: #8DEEB5;
+}
+
 #footerContent {
     background-color: black;
     width: 100%;

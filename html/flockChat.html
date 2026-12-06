@@ -17,156 +17,35 @@
     <!--Основной контент-->
     <section id="mainContent">
         <div id="chat">
-            <h1 id="chatHeader">Friend Nickname</h1>
+            <h1 id="chatHeader">Flock Chat</h1>
             <div id="chatMessages" class="chatMessages">
-                <div class="message incoming">Привет! Как дела?</div>
-                <div class="message outgoing">Привет! Всё отлично, а у тебя?</div>
-                <div class="message incoming">Тоже хорошо. Готов сыграть вечером?</div>
-                <div class="message outgoing">Да, давай в 20:00!</div>
-                <div class="message incoming">Отлично, тогда увидимся онлайн.</div>
-                <div class="message incoming">Какую игру возьмём? Есть предложения?</div>
-                <div class="message outgoing">Давай Apex, давно не играли сквадом.</div>
-                <div class="message incoming">Окей! Я позову ещё одного.</div>
-                <div class="message outgoing">Супер, чем больше, тем лучше.</div>
-                <div class="message incoming">Не забудь обновить клиент, был патч.</div>
-                <div class="message outgoing">Уже качается. Скоро буду.</div>
-                <div class="message incoming">Тогда до встречи!</div>
-                <div class="message outgoing">До связи 👋</div><div class="message incoming">Привет! Как дела?</div>
-                <div class="message outgoing">Привет! Всё отлично, а у тебя?</div>
-                <div class="message incoming">Тоже хорошо. Готов сыграть вечером?</div>
-                <div class="message outgoing">Да, давай в 20:00!</div>
-                <div class="message incoming">Отлично, тогда увидимся онлайн.</div>
-                <div class="message incoming">Какую игру возьмём? Есть предложения?</div>
-                <div class="message outgoing">Давай Apex, давно не играли сквадом.</div>
-                <div class="message incoming">Окей! Я позову ещё одного.</div>
-                <div class="message outgoing">Супер, чем больше, тем лучше.</div>
-                <div class="message incoming">Не забудь обновить клиент, был патч.</div>
-                <div class="message outgoing">Уже качается. Скоро буду.</div>
-                <div class="message incoming">Тогда до встречи!</div>
-                <div class="message outgoing">До связи 👋</div>
+                <p id="messagesEmpty" class="chatEmpty">Выберите диалог из списка</p>
             </div>
-            <div class="chatInput">
-                <input type="text" placeholder="Введите сообщение..." />
-                <button class="sendButton" type="button">Отправить</button>
-            </div>
+            <form id="chatForm" class="chatInput">
+                <input id="messageInput" type="text" placeholder="Выберите диалог..." autocomplete="off" maxlength="4000" disabled />
+                <button id="sendButton" class="sendButton" type="submit" disabled>Отправить</button>
+            </form>
         </div>
         <div id="friendsList">
-            <h1 id="friendHeader">Друзья</h1>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
-            
-            <div class="friendBlock">
-                <img src="../img/playerAvatar.svg" alt="Avatar" class="playerAvatar">
-                <div class="friendTextInfo">
-                    <p class="friendNickname">Friend Nickname</p>
-                    <p class="lastMessage">Last Message</p>
-                </div>
-            </div>
+            <h1 id="friendHeader">Диалоги</h1>
+            <p id="dialogsEmpty" class="listEmpty" hidden>Диалогов пока нет</p>
         </div>
 
+        <!--Шаблон элемента списка диалогов-->
+        <template id="dialogTemplate">
+            <div class="friendBlock">
+                <img src="../img/playerAvatar.svg" alt="Аватар" class="playerAvatar">
+                <div class="friendTextInfo">
+                    <p class="friendNickname"></p>
+                    <p class="lastMessage"></p>
+                </div>
+            </div>
+        </template>
+
+        <!--Шаблон пузырька сообщения-->
+        <template id="messageTemplate">
+            <div class="message"></div>
+        </template>
     </section>
     <!--Подвал: рендерится из js/components/footer.js-->
     <footer id="footerContent"></footer>

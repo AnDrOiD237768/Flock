@@ -342,55 +342,14 @@ async function loadUserProfile() {
 
 /* Находит существующий личный диалог с пользователем или создаёт новый. */
 async function getOrCreateDirectConversation(otherUserId) {
-    const { data: memberships, error: mError } = await supabase
-        .from('conversation_members')
-        .select('conversation_id')
-        .eq('profile_id', state.user.id);
+    const { data, error } = await supabase.rpc('get_or_create_direct_conversation', {
+        target_user_id: otherUserId,
+    });
 
-    if (mError) throw mError;
+    if (error) throw error;
+    if (!data) throw new Error('Supabase не вернул id диалога.');
 
-    const conversationIds = (memberships ?? []).map((m) => m.conversation_id);
-
-    for (const convId of conversationIds) {
-        const { data: conv, error: cError } = await supabase
-            .from('conversations')
-            .select('id, kind')
-            .eq('id', convId)
-            .eq('kind', 'direct')
-            .single();
-
-        if (cError || !conv) continue;
-
-        const { data: members, error: memError } = await supabase
-            .from('conversation_members')
-            .select('profile_id')
-            .eq('conversation_id', convId);
-
-        if (memError) throw memError;
-
-        if ((members ?? []).some((m) => m.profile_id === otherUserId)) {
-            return convId;
-        }
-    }
-
-    const { data: created, error: createError } = await supabase
-        .from('conversations')
-        .insert({ kind: 'direct', created_by: state.user.id })
-        .select('id')
-        .single();
-
-    if (createError) throw createError;
-
-    const { error: membersError } = await supabase
-        .from('conversation_members')
-        .insert([
-            { conversation_id: created.id, profile_id: state.user.id },
-            { conversation_id: created.id, profile_id: otherUserId },
-        ]);
-
-    if (membersError) throw membersError;
-
-    return created.id;
+    return data;
 }
 
 function bindCardActions() {

@@ -424,76 +424,20 @@ async function handleRemoveFriend(requestId, button) {
 /* Личные диалоги                                                     */
 /* ------------------------------------------------------------------ */
 
-async function findDirectConversationId(profileId) {
-    const userId = state.user.id;
-
-    const { data: myMemberships } = await supabase
-        .from('conversation_members')
-        .select('conversation_id, profile_id')
-        .eq('profile_id', userId);
-
-    const myConvIds = (myMemberships ?? []).map((m) => m.conversation_id);
-    if (myConvIds.length === 0) return null;
-
-    const { data: conversations } = await supabase
-        .from('conversations')
-        .select('id, kind')
-        .in('id', myConvIds);
-
-    const directIds = new Set(
-        (conversations ?? [])
-            .filter((c) => c.kind === 'direct')
-            .map((c) => c.id),
-    );
-    if (directIds.size === 0) return null;
-
-    const { data: memberships } = await supabase
-        .from('conversation_members')
-        .select('conversation_id, profile_id')
-        .in('conversation_id', [...directIds]);
-
-    for (const m of memberships ?? []) {
-        if (m.profile_id === profileId && directIds.has(m.conversation_id)) {
-            return m.conversation_id;
-        }
-    }
-    return null;
-}
-
-async function createDirectConversation(profileId) {
-    const { data: conversation, error } = await supabase
-        .from('conversations')
-        .insert({ kind: 'direct', created_by: state.user.id })
-        .select('id')
-        .single();
-
-    if (error) throw error;
-
-    const { error: membersError } = await supabase
-        .from('conversation_members')
-        .insert([
-            { conversation_id: conversation.id, profile_id: state.user.id },
-            { conversation_id: conversation.id, profile_id: profileId },
-        ]);
-
-    if (membersError) throw membersError;
-    return conversation.id;
-}
-
 async function handleWrite(profileId) {
-    let conversationId;
     try {
-        conversationId = await findDirectConversationId(profileId);
-        if (!conversationId) {
-            conversationId = await createDirectConversation(profileId);
-        }
-    } catch (error) {
-        console.error('[friends] Не удалось найти/создать диалог:', error);
-        toast('Не удалось открыть чат. Попробуйте ещё раз.', { type: 'error' });
-        return;
-    }
+        const { data, error } = await supabase.rpc('get_or_create_direct_conversation', {
+            target_user_id: profileId,
+        });
 
-    window.location.href = `flockChat.html?conversation=${conversationId}`;
+        if (error) throw error;
+        if (!data) throw new Error('Supabase не вернул id диалога.');
+
+        window.location.href = `flockChat.html?conversation=${data}`;
+    } catch (error) {
+        console.error('[friends] Не удалось открыть чат:', error);
+        toast('Не удалось открыть чат. Попробуйте ещё раз.', { type: 'error' });
+    }
 }
 
 /* ------------------------------------------------------------------ */
