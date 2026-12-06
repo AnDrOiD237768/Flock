@@ -676,6 +676,14 @@ create policy friend_requests_update_requester_cancel
     using (requester_id = auth.uid() and status = 'pending')
     with check (requester_id = auth.uid() and status = 'cancelled');
 
+-- Этап 6: любой участник заявки может удалить её (разрыв дружбы или отмена своей заявки).
+drop policy if exists friend_requests_delete_participant on public.friend_requests;
+create policy friend_requests_delete_participant
+    on public.friend_requests
+    for delete
+    to authenticated
+    using (requester_id = auth.uid() or addressee_id = auth.uid());
+
 -- conversations: видны создателю и участникам. Создатель добавляет участников.
 drop policy if exists conversations_select_member on public.conversations;
 create policy conversations_select_member

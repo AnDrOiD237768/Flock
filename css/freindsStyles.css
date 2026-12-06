@@ -70,25 +70,18 @@ body {
     border-radius: 9px;
     color: aliceblue;
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 12px;
     background-color: #000000;
-    min-width: 60%;
-    max-width: 85%;
-    height: 7%;
-    margin-left: 7%;
-    margin-top: 5%;
+    width: 100%;
+    padding: 12px 16px;
+    margin: 0;
 }
 .openChat {
-    border: none;
-    border-radius: 5px;
-    background-color: #2EC56D;
-    margin-top: 7px;
-    margin-right: 5%;
-    max-height: 70%;
-    min-width: 6%;
-}
-.openChat:hover {
-    background-color: #219451;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 .decencyAmount {
     color: #8DEEB5;
@@ -116,4 +109,145 @@ body {
 .contacts {
     display: inline;
     text-align: center;  
+}
+
+/* --- Этап 6: поиск, заявки и список друзей --- */
+.searchSection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 7%;
+    margin-bottom: 18px;
+}
+.searchRow {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+#searchInput {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    background-color: #1A1A1A;
+    border: 1px solid #2EC56D;
+    border-radius: 6px;
+    color: #EAEAEA;
+    font-family: Oswald, sans-serif;
+    font-size: 1rem;
+}
+#searchInput::placeholder {
+    color: #8DEEB5;
+    opacity: 0.7;
+}
+#searchInput:focus {
+    outline: none;
+    border-color: #8DEEB5;
+}
+#searchButton {
+    padding: 8px 18px;
+    background-color: #2EC56D;
+    color: #101010;
+    border: none;
+    border-radius: 6px;
+    font-family: Oswald, sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+#searchButton:hover {
+    background-color: #219451;
+}
+#searchButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.requestsSection, .friendsSection {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 7%;
+    margin-bottom: 18px;
+}
+.requestsSection h2, .friendsSection h2 {
+    margin: 0;
+    color: #2EC56D;
+    font-size: 1.2rem;
+}
+#searchEmpty, #incomingEmpty, #outgoingEmpty, #friendsEmpty {
+    margin: 0;
+    color: #8DEEB5;
+    font-size: 1rem;
+}
+
+#searchResults, #incomingList, #outgoingList, #friendsList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.friendAvatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.flag {
+    width: 28px;
+    height: 20px;
+    object-fit: cover;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+.decencyEmoji {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+.friend .nickname {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.friend .decencyAmount {
+    margin: 0;
+}
+
+.friendActions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.btnAdd, .btnAccept, .btnWrite, .btnRemove, .btnCancel, .btnDecline, .openChat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid #2EC56D;
+    border-radius: 8px;
+    background-color: #1F6B3E;
+    color: #EAEAEA;
+    font-family: Oswald, sans-serif;
+    font-size: 0.9rem;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.btnAdd:hover, .btnAccept:hover, .btnWrite:hover,
+.btnRemove:hover, .btnCancel:hover, .btnDecline:hover, .openChat:hover {
+    background-color: #278A4F;
+    border-color: #8DEEB5;
+}
+.btnAdd:disabled, .btnAccept:disabled, .btnWrite:disabled,
+.btnRemove:disabled, .btnCancel:disabled, .btnDecline:disabled, .openChat:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
