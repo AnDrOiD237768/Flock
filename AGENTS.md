@@ -11,7 +11,7 @@ The site is hosted on **GitHub Pages** at <https://android237768.github.io/Flock
 - `index.html` at the repository root is a redirect-only stub: it sends `/` to `html/index.html` via `window.location.replace('html/index.html' + window.location.search + window.location.hash)` (preserving query string and hash so Supabase tokens survive), with a `<noscript>` fallback link. It uses no `meta refresh`. It contains no app markup — do not move the real entrypoint here. This redirect is what makes the GitHub Pages root URL work.
 - `html/` — every page. The entrypoint is `html/index.html` (canonical page). There are 7 HTML files in this folder, of which 6 are live: `index.html`, `loginPage.html`, `accountPage.html`, `matchPage.html`, `friendsPage.html`, `flockChat.html`. `mainTemplate.html` is an outdated leftover (see below).
 - `css/` — shared design system in `base.css` (tokens, reset, typography, buttons, inputs, cards, header, footer, `.adSlot`), loaded first on every page. Then one page stylesheet per page: `styles.css` (index), `loginStyles.css`, `accountStyles.css`, `matchStyles.css`, `flockChatStyles.css`, `freindsStyles.css` (filename is misspelled; use it as-is).
-- `img/` — all shared images and game icons (`dotaLogo.svg`, `cs2Logo.webp`, `fortniteLogo.svg`, `LolLogo.svg`, `valorantLogo.svg`, store logos, avatars).
+- `img/` — all shared images and game icons (`dotaLogo.svg`, `cs2Logo.webp`, `fortniteLogo.svg`, `LolLogo.svg`, `valorantLogo.svg`, `roblox.svg`, store logos, avatars).
 - `js/` — browser modules:
   - `config.js` — local Supabase URL + publishable/anon key; **gitignored** and therefore absent on GitHub Pages. Never commit secret/service-role keys.
   - `config.example.js` — committed template for `config.js`.

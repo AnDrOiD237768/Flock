@@ -20,7 +20,8 @@ values
     ('rocket-league', 'Rocket League',       null,                        90, true),
     ('pubg',        'PUBG: BATTLEGROUNDS',   null,                       100, true),
     ('minecraft',   'Minecraft',             null,                       110, true),
-    ('gta-online',  'GTA Online',            null,                       120, true)
+    ('gta-online',  'GTA Online',            null,                       120, true),
+    ('roblox',      'Roblox',                '../img/roblox.svg',        130, true)
 on conflict (slug) do update
 set
     name = excluded.name,
