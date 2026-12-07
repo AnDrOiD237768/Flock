@@ -102,6 +102,7 @@ export function toast(message, { type = 'info', duration = 3000 } = {}) {
     node.textContent = String(message ?? '');
 
     const isError = type === 'error';
+    const isWarn = type === 'warn';
     Object.assign(node.style, {
         position: 'fixed',
         right: '24px',
@@ -110,9 +111,9 @@ export function toast(message, { type = 'info', duration = 3000 } = {}) {
         maxWidth: '360px',
         padding: '12px 18px',
         borderRadius: '8px',
-        background: isError ? '#3A1414' : '#1A1A1A',
-        color: isError ? '#FFB4B4' : '#EAEAEA',
-        border: `1px solid ${isError ? '#A33' : '#2EC56D'}`,
+        background: isError ? '#3A1414' : isWarn ? '#2A1E0E' : '#1A1A1A',
+        color: isError ? '#FFB4B4' : isWarn ? '#F2D38A' : '#EAEAEA',
+        border: `1px solid ${isError ? '#A33' : isWarn ? '#E5B567' : '#2EC56D'}`,
         fontFamily: 'Oswald, sans-serif',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
         transition: 'opacity 0.2s ease',

@@ -725,6 +725,18 @@ async function selectConversation(conversationId) {
 
     startRealtime(conversationId);
 
+    // Проверим доступность ключа собеседника заранее, чтобы не ломать отправку.
+    if (state.e2eReady && state.activePeerId) {
+        const peerKey = await state.e2e.getPeerKey(state.activePeerId);
+        if (!peerKey) {
+            toast(
+                'Собеседник ещё не открыл чат после включения шифрования. ' +
+                'Попросите его открыть любой диалог — ключи обменяются автоматически.',
+                { type: 'warn', duration: 6000 },
+            );
+        }
+    }
+
     try {
         const { data, error } = await supabase
             .from('messages')
@@ -797,7 +809,10 @@ async function handleSend(event) {
                 insertBody = encrypted;
                 encVersion = 1;
             } else {
-                throw new Error('Не удалось зашифровать сообщение.');
+                throw new Error(
+                    'Не удалось зашифровать сообщение: ключ собеседника недоступен. ' +
+                    'Попросите собеседника открыть любой диалог, чтобы обменяться ключами.',
+                );
             }
         }
 
