@@ -444,7 +444,7 @@ async function buildMessageNode(message) {
         if (quoted) {
             const quotedAuthor = quoted.sender_id === state.user?.id ? 'Вы' : 'Собеседник';
             quoteAuthor.textContent = quotedAuthor;
-            quoteText.textContent = String(quoted.body ?? '').slice(0, 120);
+            quoteText.textContent = String(await resolveMessageText(quoted)).slice(0, 120);
             quoteEl.hidden = false;
         } else {
             quoteAuthor.textContent = 'Сообщение';
