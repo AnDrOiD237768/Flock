@@ -869,6 +869,18 @@ set public = excluded.public,
 -- Политику avatars_public_read не создаём: она разрешала листинг всех файлов.
 drop policy if exists avatars_public_read on storage.objects;
 
+-- SELECT только в собственной папке: нужен Storage API для upsert-загрузки
+-- (проверка существования объекта), но не открывает листинг всего бакета.
+drop policy if exists avatars_select_own on storage.objects;
+create policy avatars_select_own
+    on storage.objects
+    for select
+    to authenticated
+    using (
+        bucket_id = 'avatars'
+        and (storage.foldername(name))[1] = auth.uid()::text
+    );
+
 drop policy if exists avatars_insert_own on storage.objects;
 create policy avatars_insert_own
     on storage.objects

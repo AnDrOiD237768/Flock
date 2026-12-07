@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D1015">
     <link rel="icon" type="image/png" href="../img/flockLogo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <title>Flock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Flock — подбор тиммейтов для онлайн-игр</title>
+    <link rel="stylesheet" type="text/css" href="../css/base.css">
     <link rel="stylesheet" type="text/css" href="../css/styles.css">
 </head>
 <body>
@@ -15,31 +17,179 @@
     <header></header>
 
     <!--Основной контент-->
-    <section>
-        <div id="mainContent">
-            <p id="enterText"><strong id="companyName">Flock -</strong><br>крупнейший сервис для подбора тиммейтов в мире.</p>
+    <main id="mainContent">
+        <!-- Hero -->
+        <section class="homeHero">
+            <div class="container">
+                <div class="homeHero__inner">
+                    <span class="badge">Поиск тиммейтов нового уровня</span>
+                    <h1 class="homeHero__title">Играй <span class="accent">в команде</span>,<br>а не в одиночку</h1>
+                    <p class="homeHero__lead">
+                        Flock подбирает напарников по игре, рангу, языку и репутации.
+                        Общайтесь в Flock Chat и играйте без токсиков.
+                    </p>
+                    <div class="homeHero__actions">
+                        <a class="btn btn--primary btn--lg" href="matchPage.html">Найти тиммейтов</a>
+                        <a class="btn btn--secondary btn--lg" href="loginPage.html?mode=register">Создать аккаунт</a>
+                    </div>
+                    <ul class="homeHero__stats">
+                        <li class="homeHero__stat">
+                            <strong>5</strong>
+                            <span>популярных игр</span>
+                        </li>
+                        <li class="homeHero__stat">
+                            <strong>Flock Chat</strong>
+                            <span>связь во время игры</span>
+                        </li>
+                        <li class="homeHero__stat">
+                            <strong>Рейтинг</strong>
+                            <span>порядочности игроков</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Рекламный слот: лидерборд -->
+        <div class="container homeAds">
+            <aside hidden class="adSlot adSlot--leaderboard" aria-label="Рекламный блок">
+                <span class="adSlot__label">Реклама</span>
+                <div class="adSlot__content" data-ad-slot="home-top">
+                    <!-- Вставьте код баннера РСЯ / AdSense внутрь .adSlot__content -->
+                    <span class="adSlot__placeholder">728 × 90</span>
+                </div>
+            </aside>
         </div>
 
-<!--
-        <h1 id="featuresHeader">Почему вам стоит выбрать этот сервис?</h1>
+        <!-- Витрина игр -->
+        <section class="section gamesSection" aria-labelledby="gamesTitle">
+            <div class="container">
+                <div class="sectionHead">
+                    <span class="eyebrow">Игры</span>
+                    <h2 class="sectionTitle" id="gamesTitle">Поддерживаемые игры</h2>
+                    <p class="sectionLead">Выберите дисциплину — Flock найдёт напарников под ваш ранг и стиль игры.</p>
+                </div>
 
-        <div id="featuresBlock">
-            <div id="connectionFeature">
-            <h5>Всегда на связи</h5>
-            <p>Наличие собственного сервиса Flock Chat для общения с напарниками во время игры</p>
+                <div class="gamesGrid">
+                    <a class="gameCard" href="matchPage.html">
+                        <span class="gameCard__logo">
+                            <img src="../img/dotaLogo.svg" alt="Dota 2" loading="lazy">
+                        </span>
+                        <span class="gameCard__name">Dota 2</span>
+                        <span class="gameCard__meta">MOBA · 5×5</span>
+                    </a>
+                    <a class="gameCard" href="matchPage.html">
+                        <span class="gameCard__logo">
+                            <img src="../img/cs2Logo.webp" alt="Counter-Strike 2" loading="lazy">
+                        </span>
+                        <span class="gameCard__name">Counter-Strike 2</span>
+                        <span class="gameCard__meta">Шутер · 5×5</span>
+                    </a>
+                    <a class="gameCard" href="matchPage.html">
+                        <span class="gameCard__logo">
+                            <img src="../img/fortniteLogo.svg" alt="Fortnite" loading="lazy">
+                        </span>
+                        <span class="gameCard__name">Fortnite</span>
+                        <span class="gameCard__meta">Battle Royale · Duo / Squad</span>
+                    </a>
+                    <a class="gameCard" href="matchPage.html">
+                        <span class="gameCard__logo">
+                            <img src="../img/LolLogo.svg" alt="League of Legends" loading="lazy">
+                        </span>
+                        <span class="gameCard__name">League of Legends</span>
+                        <span class="gameCard__meta">MOBA · 5×5</span>
+                    </a>
+                    <a class="gameCard" href="matchPage.html">
+                        <span class="gameCard__logo">
+                            <img src="../img/valorantLogo.svg" alt="VALORANT" loading="lazy">
+                        </span>
+                        <span class="gameCard__name">VALORANT</span>
+                        <span class="gameCard__meta">Шутер · 5×5</span>
+                    </a>
+                </div>
             </div>
-            <div id="variantsFeature">
-            <h5>Множество вариантов</h5>
-            <p>На нашем сервисе присутствует свыше X игр. Вы сможете найти себе товарищей для практически любой игры!</p>
+        </section>
+
+        <!-- Преимущества -->
+        <section class="section featuresSection" aria-labelledby="featuresTitle">
+            <div class="container">
+                <div class="sectionHead">
+                    <span class="eyebrow">Почему Flock</span>
+                    <h2 class="sectionTitle" id="featuresTitle">Всё для комфортной игры</h2>
+                    <p class="sectionLead">Меньше случайных людей в лобби — больше команд, с которыми хочется играть снова.</p>
+                </div>
+
+                <div class="featuresGrid">
+                    <article class="featureCard">
+                        <span class="featureCard__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9.2 9.2 0 0 1-3.8-.8L3 20l1.2-4.4a8 8 0 0 1-1.2-4.1A8.4 8.4 0 0 1 11.5 3 8.4 8.4 0 0 1 21 11.5Z"/>
+                            </svg>
+                        </span>
+                        <h3 class="featureCard__title">Всегда на связи</h3>
+                        <p class="featureCard__text">
+                            Собственный Flock Chat для общения с напарниками прямо во время игры — без сторонних мессенджеров.
+                        </p>
+                    </article>
+
+                    <article class="featureCard">
+                        <span class="featureCard__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                            </svg>
+                        </span>
+                        <h3 class="featureCard__title">Множество вариантов</h3>
+                        <p class="featureCard__text">
+                            Dota 2, CS2, Fortnite, League of Legends и VALORANT — фильтруйте лобби по игре, языку и рангу.
+                        </p>
+                    </article>
+
+                    <article class="featureCard">
+                        <span class="featureCard__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.8 4.1-1.4 7-5.4 7-9.8V6l-7-3Z"/>
+                                <path d="m9.5 12 1.8 1.8L15 10"/>
+                            </svg>
+                        </span>
+                        <h3 class="featureCard__title">Без токсиков</h3>
+                        <p class="featureCard__text">
+                            Рейтинг порядочности формируют сами игроки. Сразу видно, насколько комфортно будет с напарником.
+                        </p>
+                    </article>
+                </div>
+
+                <!-- Рекламный слот: прямоугольник -->
+                <aside hidden class="adSlot adSlot--rect featuresAd" aria-label="Рекламный блок">
+                    <span class="adSlot__label">Реклама</span>
+                    <div class="adSlot__content" data-ad-slot="home-features">
+                        <!-- Вставьте код баннера РСЯ / AdSense внутрь .adSlot__content -->
+                        <span class="adSlot__placeholder">300 × 250</span>
+                    </div>
+                </aside>
             </div>
-            <div id="toxicFeature">
-            <h5>Без токсиков</h5>
-            <p>Среди пользователей действует система порядочности, которую определяют игроки,
-            с которыми тот или иной человек играл. Так можно будет сразу понять, насколько ваш товарищ токсичный</p>
+        </section>
+
+        <!-- Финальный призыв к действию -->
+        <section class="section homeCta">
+            <div class="container">
+                <div class="homeCta__inner">
+                    <div class="homeCta__text">
+                        <h2 class="homeCta__title">Готовы найти свою команду?</h2>
+                        <p class="homeCta__lead">
+                            Создайте профиль, выберите игру — и начните играть с теми, кто на одной волне.
+                        </p>
+                    </div>
+                    <div class="homeCta__actions">
+                        <a class="btn btn--primary btn--lg" href="loginPage.html?mode=register">Создать аккаунт</a>
+                        <a class="btn btn--ghost btn--lg" href="matchPage.html">Смотреть лобби</a>
+                    </div>
+                </div>
             </div>
-        </div>
-    </section>
--->
+        </section>
+    </main>
 
     <!--Подвал: рендерится из js/components/footer.js-->
     <footer id="footerContent"></footer>

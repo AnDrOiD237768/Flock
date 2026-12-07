@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D1015">
+    <link rel="icon" type="image/png" href="../img/flockLogo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="../img/flockLogo.png">
-    <title>Flock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Flock — профиль игрока</title>
+    <link rel="stylesheet" type="text/css" href="../css/base.css">
     <link rel="stylesheet" type="text/css" href="../css/accountStyles.css">
 </head>
 <body>
@@ -15,64 +17,144 @@
     <header></header>
 
     <!--Основной контент-->
-    <section id="mainContent">
-        <h1 id="accountTitle">Ваш аккаунт</h1>
-        <div class="accountLayout">
-            <!-- Блок базовой информации -->
-            <div class="accountInfo">
+    <main id="mainContent" class="accountPage container">
+        <div class="accountPage__head">
+            <span class="eyebrow">Личный кабинет</span>
+            <h1 id="accountTitle" class="accountPage__title">Ваш аккаунт</h1>
+            <p class="accountPage__lead">
+                Настройте профиль, привяжите игровые аккаунты и выберите дисциплины,
+                в которых ищете тиммейтов.
+            </p>
+        </div>
+
+        <!-- Карточка игрока -->
+        <section class="accountHero" aria-label="Карточка профиля">
+            <div class="accountHero__banner" aria-hidden="true"></div>
+            <div class="accountHero__body">
                 <div class="accountAvatarColumn">
-                    <img src="../img/playerAvatar.svg" alt="Аватар" class="accountAvatar" id="accountAvatar">
-                    <button type="button" class="avatarEditButton" id="avatarEditButton">Изменить фото</button>
+                    <div class="accountAvatarRing">
+                        <img src="../img/playerAvatar.svg" alt="Аватар" class="accountAvatar" id="accountAvatar">
+                    </div>
+                    <button type="button" class="btn btn--secondary avatarEditButton" id="avatarEditButton">Изменить фото</button>
                     <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
                 </div>
+
                 <div class="accountText">
                     <p class="accountNickname" id="accountNickname">Загрузка…</p>
                     <p class="accountUsername" id="accountUsername"></p>
-                    <p class="accountEmail" id="accountEmail"></p>
+
+                    <div class="accountMetaRow">
+                        <span class="accountMetaChip">
+                            <span class="accountMetaChip__label">Email</span>
+                            <span class="accountEmail" id="accountEmail"></span>
+                        </span>
+                    </div>
+
                     <p class="accountBio" id="accountBio" hidden></p>
-                    <p class="accountDecency"><img src="../img/funnyEmoji.svg" alt="emoji" class="decencyEmoji"> <span id="accountDecency">…</span></p>
-                    <button type="button" class="profileEditButton" id="profileEditButton">Редактировать профиль</button>
+
+                    <div class="accountStats">
+                        <p class="accountDecency">
+                            <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">
+                            <span class="accountDecency__text">Порядочность</span>
+                            <strong id="accountDecency">…</strong>
+                        </p>
+                    </div>
+
+                    <button type="button" class="btn btn--primary profileEditButton" id="profileEditButton">Редактировать профиль</button>
                 </div>
             </div>
+        </section>
 
-            <!-- Блок синхронизации магазинов -->
-            <div class="syncInfo">
-                <button type="button" class="syncRow steam" data-provider="steam">
-                    <img src="../img/steamLogo.svg" alt="Steam" class="storeLogo">
-                    <span class="storeText">
-                        <span class="storeName">Steam</span>
-                        <span class="storeStatus notSynced" id="steamStatus">не синхронизирован</span>
-                    </span>
-                    <span class="syncAction" id="steamAction">Привязать</span>
-                </button>
-                <button type="button" class="syncRow epic" data-provider="epic">
-                    <img src="../img/EGLogo.svg" alt="Epic Games" class="storeLogo">
-                    <span class="storeText">
-                        <span class="storeName">Epic Games</span>
-                        <span class="storeStatus notSynced" id="epicStatus">не синхронизирован</span>
-                    </span>
-                    <span class="syncAction" id="epicAction">Привязать</span>
-                </button>
-            </div>
-
-            <!-- Список друзей справа -->
-            <aside id="accountFriendsList">
-                <h2 class="friendsTitle">Друзья</h2>
-                <p class="friendsEmpty" id="friendsEmpty" hidden>Друзей пока нет</p>
-                <div class="friendsList" id="friendsList"></div>
+        <!-- Рекламный слот: лидерборд -->
+        <div class="accountAds">
+            <aside hidden class="adSlot adSlot--leaderboard" aria-label="Рекламный блок">
+                <span class="adSlot__label">Реклама</span>
+                <div class="adSlot__content" data-ad-slot="account-top">
+                    <!-- Вставьте код баннера РСЯ / AdSense внутрь .adSlot__content -->
+                    <span class="adSlot__placeholder">728 × 90</span>
+                </div>
             </aside>
+        </div>
 
-            <!-- Секция выбора игр -->
-            <div class="gamesSection">
-                <div class="gamesHeader">
-                    <h2 class="gamesTitle">Ваши игры</h2>
+        <div class="accountLayout">
+            <div class="accountMain">
+                <!-- Блок синхронизации магазинов -->
+                <section class="card accountPanel syncInfo" aria-labelledby="linkedAccountsTitle">
+                    <div class="accountPanel__head">
+                        <div>
+                            <h2 class="accountPanel__title" id="linkedAccountsTitle">Привязанные аккаунты</h2>
+                            <p class="accountPanel__lead">
+                                Синхронизируйте Steam и Epic Games, чтобы находить напарников
+                                с подходящим рангом и опытом.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="syncList">
+                        <button type="button" class="syncRow steam" data-provider="steam">
+                            <span class="storeLogoWrap">
+                                <img src="../img/steamLogo.svg" alt="Steam" class="storeLogo">
+                            </span>
+                            <span class="storeText">
+                                <span class="storeName">Steam</span>
+                                <span class="storeStatus notSynced" id="steamStatus">не синхронизирован</span>
+                            </span>
+                            <span class="syncAction" id="steamAction">Привязать</span>
+                        </button>
+
+                        <button type="button" class="syncRow epic" data-provider="epic">
+                            <span class="storeLogoWrap">
+                                <img src="../img/EGLogo.svg" alt="Epic Games" class="storeLogo">
+                            </span>
+                            <span class="storeText">
+                                <span class="storeName">Epic Games</span>
+                                <span class="storeStatus notSynced" id="epicStatus">не синхронизирован</span>
+                            </span>
+                            <span class="syncAction" id="epicAction">Привязать</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Секция выбора игр -->
+                <section class="card accountPanel gamesSection" aria-labelledby="gamesTitle">
+                    <div class="accountPanel__head gamesHeader">
+                        <div>
+                            <h2 class="accountPanel__title gamesTitle" id="gamesTitle">Ваши игры</h2>
+                            <p class="accountPanel__lead">
+                                Выбранные дисциплины показываются первыми и используются
+                                при подборе напарников.
+                            </p>
+                        </div>
+                    </div>
+
                     <p class="gamesHint" id="gamesHint" hidden></p>
-                </div>
-                <div class="gamesGrid" id="gamesGrid"></div>
-                <p class="gamesEmpty" id="gamesEmpty" hidden>Список игр пока пуст.</p>
+                    <div class="gamesGrid" id="gamesGrid"></div>
+                    <p class="gamesEmpty" id="gamesEmpty" hidden>Список игр пока пуст.</p>
+                </section>
+            </div>
+
+            <div class="accountSidebar">
+                <!-- Список друзей справа -->
+                <aside id="accountFriendsList" class="card accountPanel accountFriends" aria-labelledby="accountFriendsTitle">
+                    <div class="accountPanel__head accountFriends__head">
+                        <h2 class="accountPanel__title friendsTitle" id="accountFriendsTitle">Друзья</h2>
+                        <a class="accountFriends__link" href="friendsPage.html">Все друзья</a>
+                    </div>
+                    <p class="friendsEmpty" id="friendsEmpty" hidden>Друзей пока нет</p>
+                    <div class="friendsList" id="friendsList"></div>
+                </aside>
+
+                <!-- Рекламный слот: прямоугольник -->
+                <aside hidden class="adSlot adSlot--rect" aria-label="Рекламный блок">
+                    <span class="adSlot__label">Реклама</span>
+                    <div class="adSlot__content" data-ad-slot="account-sidebar">
+                        <!-- Вставьте код баннера РСЯ / AdSense внутрь .adSlot__content -->
+                        <span class="adSlot__placeholder">300 × 250</span>
+                    </div>
+                </aside>
             </div>
         </div>
-    </section>
+    </main>
 
     <!-- Шаблоны повторяющихся элементов -->
     <template id="friendItemTemplate">
@@ -84,8 +166,10 @@
 
     <template id="gameItemTemplate">
         <button type="button" class="gameItem">
-            <img class="gameLogo" alt="">
-            <span class="gameLogoPlaceholder" hidden></span>
+            <span class="gameLogoWrap">
+                <img class="gameLogo" alt="">
+                <span class="gameLogoPlaceholder" hidden></span>
+            </span>
             <span class="gameText">
                 <span class="gameName"></span>
                 <span class="gameMeta" hidden></span>
@@ -96,23 +180,31 @@
     <!-- Диалог редактирования профиля -->
     <dialog id="profileDialog" class="accountDialog" aria-labelledby="profileDialogTitle">
         <form id="profileForm" class="accountForm" novalidate>
-            <h2 class="dialogTitle" id="profileDialogTitle">Редактировать профиль</h2>
-            <label class="formField" for="profileUsername">
-                <span class="formLabel">Ник (username)</span>
-                <input id="profileUsername" name="username" type="text" maxlength="24" autocomplete="username" required>
-            </label>
-            <label class="formField" for="profileDisplayName">
-                <span class="formLabel">Отображаемое имя</span>
-                <input id="profileDisplayName" name="display_name" type="text" maxlength="48" autocomplete="nickname">
-            </label>
+            <div class="dialogHead">
+                <h2 class="dialogTitle" id="profileDialogTitle">Редактировать профиль</h2>
+                <p class="dialogHint">Ник виден другим игрокам, отображаемое имя можно менять свободно.</p>
+            </div>
+
+            <div class="formRow">
+                <label class="formField" for="profileUsername">
+                    <span class="formLabel">Ник (username)</span>
+                    <input id="profileUsername" name="username" type="text" maxlength="24" autocomplete="username" required>
+                </label>
+                <label class="formField" for="profileDisplayName">
+                    <span class="formLabel">Отображаемое имя</span>
+                    <input id="profileDisplayName" name="display_name" type="text" maxlength="48" autocomplete="nickname">
+                </label>
+            </div>
+
             <label class="formField" for="profileBio">
                 <span class="formLabel">О себе</span>
-                <textarea id="profileBio" name="bio" rows="4" maxlength="500"></textarea>
+                <textarea id="profileBio" name="bio" rows="4" maxlength="500" placeholder="Расскажите, с кем и как вы играете…"></textarea>
             </label>
+
             <p class="formMessage" id="profileMessage" role="alert" hidden></p>
             <div class="dialogActions">
-                <button type="button" class="buttonSecondary" data-close-dialog>Отмена</button>
-                <button type="submit" class="buttonPrimary" id="profileSubmit">Сохранить</button>
+                <button type="button" class="btn btn--secondary" data-close-dialog>Отмена</button>
+                <button type="submit" class="btn btn--primary" id="profileSubmit">Сохранить</button>
             </div>
         </form>
     </dialog>
@@ -120,20 +212,25 @@
     <!-- Диалог привязки Steam / Epic Games -->
     <dialog id="linkedDialog" class="accountDialog" aria-labelledby="linkedTitle">
         <form id="linkedForm" class="accountForm" novalidate>
-            <h2 class="dialogTitle" id="linkedTitle">Привязка аккаунта</h2>
+            <div class="dialogHead">
+                <h2 class="dialogTitle" id="linkedTitle">Привязка аккаунта</h2>
+                <p class="dialogHint">Укажите игровой ник или ID — его можно изменить в любой момент.</p>
+            </div>
+
             <label class="formField" for="linkedExternalId">
                 <span class="formLabel" id="linkedIdLabel">Ник или ID</span>
-                <input id="linkedExternalId" name="external_id" type="text" maxlength="128" required>
+                <input id="linkedExternalId" name="external_id" type="text" maxlength="128" required placeholder="Например, PlayerOne">
             </label>
             <label class="formField" for="linkedDisplayName">
                 <span class="formLabel">Отображаемое имя (необязательно)</span>
-                <input id="linkedDisplayName" name="display_name" type="text" maxlength="128">
+                <input id="linkedDisplayName" name="display_name" type="text" maxlength="128" placeholder="Как показывать аккаунт в профиле">
             </label>
+
             <p class="formMessage" id="linkedMessage" role="alert" hidden></p>
             <div class="dialogActions">
-                <button type="button" class="buttonDanger" id="linkedUnlink" hidden>Отвязать</button>
-                <button type="button" class="buttonSecondary" data-close-dialog>Отмена</button>
-                <button type="submit" class="buttonPrimary" id="linkedSubmit">Сохранить</button>
+                <button type="button" class="btn btn--ghost buttonDanger" id="linkedUnlink" hidden>Отвязать</button>
+                <button type="button" class="btn btn--secondary" data-close-dialog>Отмена</button>
+                <button type="submit" class="btn btn--primary" id="linkedSubmit">Сохранить</button>
             </div>
         </form>
     </dialog>
@@ -141,29 +238,40 @@
     <!-- Диалог игры из profile_games -->
     <dialog id="gameDialog" class="accountDialog" aria-labelledby="gameTitle">
         <form id="gameForm" class="accountForm" novalidate>
-            <h2 class="dialogTitle" id="gameTitle">Игра</h2>
+            <div class="dialogHead">
+                <h2 class="dialogTitle" id="gameTitle">Игра</h2>
+                <p class="dialogHint">Заполните игровой ник, ранг и роль — их увидят другие игроки.</p>
+            </div>
+
             <div class="gameDialogHeader">
-                <img class="gameLogo" id="gameDialogLogo" alt="">
-                <span class="gameLogoPlaceholder" id="gameDialogLogoPlaceholder" hidden></span>
+                <span class="gameDialogLogoWrap">
+                    <img class="gameLogo" id="gameDialogLogo" alt="">
+                    <span class="gameLogoPlaceholder" id="gameDialogLogoPlaceholder" hidden></span>
+                </span>
                 <span class="gameDialogName" id="gameDialogName"></span>
             </div>
+
             <label class="formField" for="gameNick">
                 <span class="formLabel">Игровой ник (необязательно)</span>
-                <input id="gameNick" name="in_game_nick" type="text" maxlength="64">
+                <input id="gameNick" name="in_game_nick" type="text" maxlength="64" placeholder="Ник в этой игре">
             </label>
-            <label class="formField" for="gameRank">
-                <span class="formLabel">Ранг (необязательно)</span>
-                <input id="gameRank" name="rank" type="text" maxlength="64">
-            </label>
-            <label class="formField" for="gameRole">
-                <span class="formLabel">Роль (необязательно)</span>
-                <input id="gameRole" name="role" type="text" maxlength="64">
-            </label>
+
+            <div class="formRow">
+                <label class="formField" for="gameRank">
+                    <span class="formLabel">Ранг (необязательно)</span>
+                    <input id="gameRank" name="rank" type="text" maxlength="64" placeholder="Например, Divine">
+                </label>
+                <label class="formField" for="gameRole">
+                    <span class="formLabel">Роль (необязательно)</span>
+                    <input id="gameRole" name="role" type="text" maxlength="64" placeholder="Например, Support">
+                </label>
+            </div>
+
             <p class="formMessage" id="gameMessage" role="alert" hidden></p>
             <div class="dialogActions">
-                <button type="button" class="buttonDanger" id="gameRemove" hidden>Удалить из профиля</button>
-                <button type="button" class="buttonSecondary" data-close-dialog>Отмена</button>
-                <button type="submit" class="buttonPrimary" id="gameSubmit">Сохранить</button>
+                <button type="button" class="btn btn--ghost buttonDanger" id="gameRemove" hidden>Удалить из профиля</button>
+                <button type="button" class="btn btn--secondary" data-close-dialog>Отмена</button>
+                <button type="submit" class="btn btn--primary" id="gameSubmit">Сохранить</button>
             </div>
         </form>
     </dialog>

@@ -3,111 +3,176 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D1015">
     <link rel="icon" type="image/png" href="../img/flockLogo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <title>Flock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Flock — друзья</title>
+    <link rel="stylesheet" type="text/css" href="../css/base.css">
     <link rel="stylesheet" type="text/css" href="../css/freindsStyles.css">
 </head>
 <body>
     <!--Шапка сайта: рендерится из js/components/header.js-->
     <header></header>
+
     <!--Основной контент-->
-    <section id="mainContent">
-        <div id="friendsBlock">
-            <h1>Друзья</h1>
-            <hr id="lineHeader" color="#000000" size="1px">
+    <main id="mainContent" class="friendsPage container">
+        <div class="friendsPage__head">
+            <span class="eyebrow">Сообщество</span>
+            <h1 class="friendsPage__title">Друзья</h1>
+            <p class="friendsPage__lead">
+                Найдите игроков по нику, отправляйте заявки и собирайте команду,
+                с которой хочется играть снова.
+            </p>
+        </div>
 
-            <!-- Поиск игроков -->
-            <div class="searchSection">
-                <div class="searchRow">
-                    <input type="text" id="searchInput" placeholder="Введите ник игрока..." maxlength="24">
-                    <button type="button" id="searchButton">Найти</button>
+        <!-- Рекламный слот: лидерборд -->
+        <div class="friendsAds">
+            <aside hidden class="adSlot adSlot--leaderboard" aria-label="Рекламный блок">
+                <span class="adSlot__label">Реклама</span>
+                <div class="adSlot__content" data-ad-slot="friends-top">
+                    <!-- Вставьте код баннера РСЯ / AdSense внутрь .adSlot__content -->
+                    <span class="adSlot__placeholder">728 × 90</span>
                 </div>
-                <p id="searchEmpty" hidden>Игроки не найдены.</p>
-                <div id="searchResults"></div>
-            </div>
+            </aside>
+        </div>
 
-            <!-- Входящие заявки в друзья -->
-            <div class="requestsSection">
-                <h2>Входящие заявки</h2>
-                <p id="incomingEmpty" hidden>Входящих заявок нет.</p>
-                <div id="incomingList"></div>
-            </div>
+        <div id="friendsBlock" class="friendsBlock">
+            <!-- Поиск игроков -->
+            <section class="card friendsPanel searchSection" aria-labelledby="friendsSearchTitle">
+                <div class="panelHead">
+                    <div>
+                        <h2 class="panelTitle" id="friendsSearchTitle">Поиск игроков</h2>
+                        <p class="panelLead">Введите ник — Flock найдёт подходящие профили.</p>
+                    </div>
+                </div>
 
-            <!-- Исходящие заявки в друзья -->
-            <div class="requestsSection">
-                <h2>Исходящие заявки</h2>
-                <p id="outgoingEmpty" hidden>Исходящих заявок нет.</p>
-                <div id="outgoingList"></div>
+                <div class="searchRow">
+                    <div class="searchField">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m20 20-3.5-3.5"/>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Введите ник игрока..." maxlength="24">
+                    </div>
+                    <button type="button" class="btn btn--primary" id="searchButton">Найти</button>
+                </div>
+
+                <p id="searchEmpty" class="emptyState" hidden>Игроки не найдены.</p>
+                <div id="searchResults" class="friendList"></div>
+            </section>
+
+            <!-- Входящие и исходящие заявки -->
+            <div class="friendsRequests">
+                <section class="card friendsPanel requestsSection" aria-labelledby="incomingTitle">
+                    <h2 class="panelTitle" id="incomingTitle">Входящие заявки</h2>
+                    <p id="incomingEmpty" class="emptyState" hidden>Входящих заявок нет.</p>
+                    <div id="incomingList" class="friendList"></div>
+                </section>
+
+                <section class="card friendsPanel requestsSection" aria-labelledby="outgoingTitle">
+                    <h2 class="panelTitle" id="outgoingTitle">Исходящие заявки</h2>
+                    <p id="outgoingEmpty" class="emptyState" hidden>Исходящих заявок нет.</p>
+                    <div id="outgoingList" class="friendList"></div>
+                </section>
             </div>
 
             <!-- Принятые друзья -->
-            <div class="friendsSection">
-                <h2>Мои друзья</h2>
-                <p id="friendsEmpty" hidden>Друзей пока нет.</p>
-                <div id="friendsList"></div>
-            </div>
-
-            <!-- Шаблоны карточек. Заполняются и удаляются из js/pages/friends.js. -->
-            <template id="friendCardTemplate">
-                <div class="friend friendCard" data-friend-id="">
-                    <img src="../img/playerAvatar.svg" alt="avatar" class="friendAvatar">
-                    <p class="nickname"></p>
-                    <img src="../img/Flag_of_Russia.svg.webp" alt="flag" class="flag">
-                    <p class="decencyAmount"></p>
-                    <img src="../img/funnyEmoji.svg" alt="emoji" class="decencyEmoji">
-                    <div class="friendActions">
-                        <button type="button" class="openChat btnWrite" data-action="write">
-                            <img src="../img/chatIcon.svg" alt="Написать">
-                        </button>
-                        <button type="button" class="btnRemove" data-action="remove">Удалить из друзей</button>
-                    </div>
-                </div>
-            </template>
-
-            <template id="incomingRequestTemplate">
-                <div class="friend requestCard" data-request-id="" data-requester-id="">
-                    <img src="../img/playerAvatar.svg" alt="avatar" class="friendAvatar">
-                    <p class="nickname"></p>
-                    <img src="../img/Flag_of_Russia.svg.webp" alt="flag" class="flag">
-                    <p class="decencyAmount"></p>
-                    <img src="../img/funnyEmoji.svg" alt="emoji" class="decencyEmoji">
-                    <div class="friendActions">
-                        <button type="button" class="btnAccept" data-action="accept">Принять</button>
-                        <button type="button" class="btnDecline" data-action="decline">Отклонить</button>
-                    </div>
-                </div>
-            </template>
-
-            <template id="outgoingRequestTemplate">
-                <div class="friend requestCard" data-request-id="" data-addressee-id="">
-                    <img src="../img/playerAvatar.svg" alt="avatar" class="friendAvatar">
-                    <p class="nickname"></p>
-                    <img src="../img/Flag_of_Russia.svg.webp" alt="flag" class="flag">
-                    <p class="decencyAmount"></p>
-                    <img src="../img/funnyEmoji.svg" alt="emoji" class="decencyEmoji">
-                    <div class="friendActions">
-                        <button type="button" class="btnCancel" data-action="cancel">Отменить</button>
-                    </div>
-                </div>
-            </template>
-
-            <template id="searchResultTemplate">
-                <div class="friend searchResult" data-profile-id="">
-                    <img src="../img/playerAvatar.svg" alt="avatar" class="friendAvatar">
-                    <p class="nickname"></p>
-                    <img src="../img/Flag_of_Russia.svg.webp" alt="flag" class="flag">
-                    <p class="decencyAmount"></p>
-                    <img src="../img/funnyEmoji.svg" alt="emoji" class="decencyEmoji">
-                    <div class="friendActions">
-                        <button type="button" class="btnAdd" data-action="add">Добавить в друзья</button>
-                    </div>
-                </div>
-            </template>
+            <section class="card friendsPanel friendsSection" aria-labelledby="friendsListTitle">
+                <h2 class="panelTitle" id="friendsListTitle">Мои друзья</h2>
+                <p id="friendsEmpty" class="emptyState" hidden>Друзей пока нет.</p>
+                <div id="friendsList" class="friendList"></div>
+            </section>
         </div>
-    </section>
+
+        <!-- Рекламный слот: прямоугольник -->
+        <div class="friendsBottomAd">
+            <aside hidden class="adSlot adSlot--rect" aria-label="Рекламный блок">
+                <span class="adSlot__label">Реклама</span>
+                <div class="adSlot__content" data-ad-slot="friends-bottom">
+                    <!-- Вставьте код баннера РСЯ / AdSense внутрь .adSlot__content -->
+                    <span class="adSlot__placeholder">300 × 250</span>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Шаблоны карточек. Заполняются и удаляются из js/pages/friends.js. -->
+    <template id="friendCardTemplate">
+        <article class="friend friendCard" data-friend-id="">
+            <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            <div class="friendBody">
+                <p class="nickname"></p>
+                <div class="friendMeta">
+                    <span class="decencyBadge">
+                        <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">
+                        <span class="decencyAmount"></span>
+                    </span>
+                </div>
+            </div>
+            <div class="friendActions">
+                <button type="button" class="btn btn--secondary btnWrite openChat" data-action="write">Написать</button>
+                <button type="button" class="btn btn--ghost btnRemove" data-action="remove">Удалить из друзей</button>
+            </div>
+        </article>
+    </template>
+
+    <template id="incomingRequestTemplate">
+        <article class="friend requestCard" data-request-id="" data-requester-id="">
+            <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            <div class="friendBody">
+                <p class="nickname"></p>
+                <div class="friendMeta">
+                    <span class="decencyBadge">
+                        <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">
+                        <span class="decencyAmount"></span>
+                    </span>
+                </div>
+            </div>
+            <div class="friendActions">
+                <button type="button" class="btn btn--primary btnAccept" data-action="accept">Принять</button>
+                <button type="button" class="btn btn--ghost btnDecline" data-action="decline">Отклонить</button>
+            </div>
+        </article>
+    </template>
+
+    <template id="outgoingRequestTemplate">
+        <article class="friend requestCard" data-request-id="" data-addressee-id="">
+            <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            <div class="friendBody">
+                <p class="nickname"></p>
+                <div class="friendMeta">
+                    <span class="decencyBadge">
+                        <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">
+                        <span class="decencyAmount"></span>
+                    </span>
+                </div>
+            </div>
+            <div class="friendActions">
+                <button type="button" class="btn btn--ghost btnCancel" data-action="cancel">Отменить</button>
+            </div>
+        </article>
+    </template>
+
+    <template id="searchResultTemplate">
+        <article class="friend searchResult" data-profile-id="">
+            <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            <div class="friendBody">
+                <p class="nickname"></p>
+                <div class="friendMeta">
+                    <span class="decencyBadge">
+                        <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">
+                        <span class="decencyAmount"></span>
+                    </span>
+                </div>
+            </div>
+            <div class="friendActions">
+                <button type="button" class="btn btn--primary btnAdd" data-action="add">Добавить в друзья</button>
+            </div>
+        </article>
+    </template>
+
     <!--Подвал: рендерится из js/components/footer.js-->
     <footer id="footerContent"></footer>
     <script type="module" src="../js/pages/friends.js"></script>

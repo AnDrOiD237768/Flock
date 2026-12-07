@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D1015">
     <link rel="icon" type="image/png" href="../img/flockLogo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <title>Flock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Flock — поиск лобби</title>
+    <link rel="stylesheet" type="text/css" href="../css/base.css">
     <link rel="stylesheet" type="text/css" href="../css/matchStyles.css">
 </head>
 <body>
@@ -15,73 +17,136 @@
     <header></header>
 
     <!--Основной контент-->
-    <section id="mainContent">
-        <!-- Блок фильтров -->
-        <aside id="filters">
-            <h1 class="filtersTitle">Фильтры</h1>
+    <main id="mainContent" class="matchPage container">
+        <!-- Заголовок страницы -->
+        <section class="matchHero" aria-labelledby="matchTitle">
+            <span class="eyebrow">Поиск лобби</span>
+            <h1 class="matchHero__title" id="matchTitle">Найди команду под свою игру</h1>
+            <p class="matchHero__lead">
+                Фильтруйте анкеты по игре, языку и рейтингу порядочности — и играйте
+                с теми, кто на одной волне.
+            </p>
+        </section>
 
-            <div class="filterGroup">
-                <h2 class="filterGroupTitle">Игра</h2>
-                <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="dota2"><img src="../img/dotaLogo.svg" class="gameIcon" alt="Dota 2"><span>Dota 2</span></label>
-                <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="cs2"><img src="../img/cs2Logo.webp" class="gameIcon" alt="Counter-Strike 2"><span>Counter-Strike 2</span></label>
-                <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="fortnite"><img src="../img/fortniteLogo.svg" class="gameIcon" alt="Fortnite"><span>Fortnite</span></label>
-                <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="lol"><img src="../img/LolLogo.svg" class="gameIcon" alt="League of Legends"><span>League of Legends</span></label>
-                <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="valorant"><img src="../img/valorantLogo.svg" class="gameIcon" alt="VALORANT"><span>VALORANT</span></label>
+        <!-- Рекламный слот: лидерборд -->
+        <div class="matchAds">
+            <aside hidden class="adSlot adSlot--leaderboard" aria-label="Рекламный блок">
+                <span class="adSlot__label">Реклама</span>
+                <div class="adSlot__content" data-ad-slot="match-top">
+                    <!-- Вставьте код баннера РСЯ / AdSense внутрь .adSlot__content -->
+                    <span class="adSlot__placeholder">728 × 90</span>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Сетка: фильтры + лента анкет -->
+        <div class="matchGrid">
+            <!-- Сайдбар: фильтры и прямоугольный рекламный слот -->
+            <div class="matchSidebar">
+                <aside id="filters" class="filtersPanel" aria-labelledby="filtersTitle">
+                    <h2 class="filtersTitle" id="filtersTitle">Фильтры</h2>
+
+                    <div class="filterGroup">
+                        <h3 class="filterGroupTitle">Игра</h3>
+                        <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="dota2"><img src="../img/dotaLogo.svg" class="gameIcon" alt="Dota 2"><span>Dota 2</span></label>
+                        <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="cs2"><img src="../img/cs2Logo.webp" class="gameIcon" alt="Counter-Strike 2"><span>Counter-Strike 2</span></label>
+                        <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="fortnite"><img src="../img/fortniteLogo.svg" class="gameIcon" alt="Fortnite"><span>Fortnite</span></label>
+                        <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="lol"><img src="../img/LolLogo.svg" class="gameIcon" alt="League of Legends"><span>League of Legends</span></label>
+                        <label class="filterOption game"><input type="checkbox" data-filter="game" data-game-slug="valorant"><img src="../img/valorantLogo.svg" class="gameIcon" alt="VALORANT"><span>VALORANT</span></label>
+                    </div>
+
+                    <div class="filterGroup">
+                        <h3 class="filterGroupTitle">Порядочность</h3>
+                        <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="0" data-decency-max="2000"> 0 - 2000</label>
+                        <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="2000" data-decency-max="4000"> 2000 - 4000</label>
+                        <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="4000" data-decency-max="6000"> 4000 - 6000</label>
+                        <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="6000" data-decency-max="8000"> 6000 - 8000</label>
+                        <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="8000" data-decency-max="10000"> 8000 - 10000</label>
+                    </div>
+
+                    <div class="filterGroup">
+                        <h3 class="filterGroupTitle">Язык</h3>
+                        <label class="filterOption"><input type="checkbox" data-filter="language" value="ru"> Русский</label>
+                        <label class="filterOption"><input type="checkbox" data-filter="language" value="en"> English</label>
+                        <label class="filterOption"><input type="checkbox" data-filter="language" value="es"> Español</label>
+                        <label class="filterOption"><input type="checkbox" data-filter="language" value="de"> Deutsch</label>
+                        <label class="filterOption"><input type="checkbox" data-filter="language" value="fr"> Français</label>
+                    </div>
+                </aside>
+
+                <aside hidden class="adSlot adSlot--rect matchRectAd" aria-label="Рекламный блок">
+                    <span class="adSlot__label">Реклама</span>
+                    <div class="adSlot__content" data-ad-slot="match-sidebar">
+                        <!-- Вставьте код баннера РСЯ / AdSense внутрь .adSlot__content -->
+                        <span class="adSlot__placeholder">300 × 250</span>
+                    </div>
+                </aside>
             </div>
 
-            <div class="filterGroup">
-                <h2 class="filterGroupTitle">Порядочность</h2>
-                <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="0" data-decency-max="2000"> 0 - 2000</label>
-                <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="2000" data-decency-max="4000"> 2000 - 4000</label>
-                <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="4000" data-decency-max="6000"> 4000 - 6000</label>
-                <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="6000" data-decency-max="8000"> 6000 - 8000</label>
-                <label class="filterOption"><input type="checkbox" data-filter="decency" data-decency-min="8000" data-decency-max="10000"> 8000 - 10000</label>
-            </div>
+            <!-- Лента анкет -->
+            <div id="players" class="playersPanel">
+                <div class="playersHeader">
+                    <div class="playersHeaderText">
+                        <h2 class="playersTitle">Анкеты игроков</h2>
+                        <p class="playersLead">Открытые анкеты, подходящие под выбранные фильтры.</p>
+                    </div>
+                    <button type="button" id="createLobbyBtn" class="btn btn--primary matchCreateBtn" hidden>Создать анкету</button>
+                </div>
 
-            <div class="filterGroup">
-                <h2 class="filterGroupTitle">Язык</h2>
-                <label class="filterOption"><input type="checkbox" data-filter="language" value="ru"> Русский</label>
-                <label class="filterOption"><input type="checkbox" data-filter="language" value="en"> English</label>
-                <label class="filterOption"><input type="checkbox" data-filter="language" value="es"> Español</label>
-                <label class="filterOption"><input type="checkbox" data-filter="language" value="de"> Deutsch</label>
-                <label class="filterOption"><input type="checkbox" data-filter="language" value="fr"> Français</label>
-            </div>
-        </aside>
+                <div class="playersList" id="playersList"></div>
 
-        <!-- Блок списка игроков -->
-        <div id="players">
-            <div class="playersHeader">
-                <h1 class="playersTitle">Игроки</h1>
-                <button type="button" id="createLobbyBtn" class="buttonPrimary" hidden>Создать анкету</button>
-            </div>
-            <div class="playersList" id="playersList"></div>
+                <div id="playersEmpty" class="playersEmpty" hidden>
+                    <span class="playersEmpty__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m20 20-3.5-3.5"/>
+                        </svg>
+                    </span>
+                    <p class="playersEmpty__title">Анкет по заданным фильтрам пока нет</p>
+                    <p class="playersEmpty__text">Попробуйте изменить фильтры или расширить диапазон порядочности.</p>
+                </div>
 
-            <template id="playerCardTemplate">
-                <div class="playerCard" data-lobby-id="" data-owner-id="">
-                    <div class="playerLeft">
-                        <img src="../img/206467454_10953798.png" class="playerAvatar" alt="avatar">
-                        <div class="playerText">
-                            <div class="playerNick">NicknameOne</div>
-                            <div class="playerMeta">
-                                <span class="playerLang">Русский</span>
-                                <span class="playerDecency">10.000</span>
+                <template id="playerCardTemplate">
+                    <div class="playerCard" data-lobby-id="" data-owner-id="">
+                        <div class="playerLeft">
+                            <img src="../img/206467454_10953798.png" class="playerAvatar" alt="avatar" width="52" height="52" loading="lazy">
+                            <div class="playerText">
+                                <div class="playerNick">NicknameOne</div>
+                                <div class="playerMeta">
+                                    <span class="playerChip">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path d="M3 12h18"/>
+                                            <path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>
+                                        </svg>
+                                        <span class="playerLang">Русский</span>
+                                    </span>
+                                    <span class="playerChip playerChip--decency">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                            <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.8 4.1-1.4 7-5.4 7-9.8V6l-7-3Z"/>
+                                            <path d="m9.5 12 1.8 1.8L15 10"/>
+                                        </svg>
+                                        <span class="playerDecency">10.000</span>
+                                    </span>
+                                </div>
                             </div>
                         </div>
+                        <div class="playerActions">
+                            <button type="button" class="btn btn--ghost closeLobbyBtn" hidden>Закрыть анкету</button>
+                            <a href="flockChat.html" class="btn btn--primary openChatBtn">Открыть чат</a>
+                        </div>
                     </div>
-                    <div class="playerActions">
-                        <button type="button" class="closeLobbyBtn" hidden>Закрыть анкету</button>
-                        <a href="flockChat.html" class="openChatBtn">Открыть чат</a>
-                    </div>
-                </div>
-            </template>
-
-            <div id="playersEmpty" class="playersEmpty" hidden>Анкет по заданным фильтрам пока нет</div>
+                </template>
+            </div>
         </div>
 
         <!-- Диалог создания анкеты -->
         <dialog id="createLobbyDialog" class="matchDialog" aria-labelledby="createLobbyDialogTitle">
             <form id="createLobbyForm" class="matchForm" novalidate>
-                <h2 class="dialogTitle" id="createLobbyDialogTitle">Создать анкету</h2>
+                <div class="dialogHead">
+                    <h2 class="dialogTitle" id="createLobbyDialogTitle">Создать анкету</h2>
+                    <p class="dialogHint">Заполните поля — анкета сразу появится в списке.</p>
+                </div>
                 <label class="formField" for="lobbyGame">
                     <span class="formLabel">Игра</span>
                     <select id="lobbyGame" name="game_id" required></select>
@@ -94,28 +159,31 @@
                     <span class="formLabel">Кого ищем / описание</span>
                     <textarea id="lobbyDescription" name="description" rows="4" maxlength="2000" placeholder="Расскажите, с кем хотите сыграть…"></textarea>
                 </label>
-                <label class="formField" for="lobbyLanguage">
-                    <span class="formLabel">Язык общения</span>
-                    <select id="lobbyLanguage" name="language" required>
-                        <option value="ru">Русский</option>
-                        <option value="en">English</option>
-                        <option value="es">Español</option>
-                        <option value="de">Deutsch</option>
-                        <option value="fr">Français</option>
-                    </select>
-                </label>
-                <label class="formField" for="lobbySlots">
-                    <span class="formLabel">Количество мест</span>
-                    <input id="lobbySlots" name="slots_total" type="number" min="1" max="100" value="5">
-                </label>
+                <div class="formRow">
+                    <label class="formField" for="lobbyLanguage">
+                        <span class="formLabel">Язык общения</span>
+                        <select id="lobbyLanguage" name="language" required>
+                            <option value="ru">Русский</option>
+                            <option value="en">English</option>
+                            <option value="es">Español</option>
+                            <option value="de">Deutsch</option>
+                            <option value="fr">Français</option>
+                        </select>
+                    </label>
+                    <label class="formField" for="lobbySlots">
+                        <span class="formLabel">Количество мест</span>
+                        <input id="lobbySlots" name="slots_total" type="number" min="1" max="100" value="5">
+                    </label>
+                </div>
                 <p class="formMessage" id="createLobbyMessage" role="alert" hidden></p>
                 <div class="dialogActions">
-                    <button type="button" class="buttonSecondary" data-close-dialog>Отмена</button>
-                    <button type="submit" class="buttonPrimary" id="createLobbySubmit">Опубликовать</button>
+                    <button type="button" class="btn btn--secondary" data-close-dialog>Отмена</button>
+                    <button type="submit" class="btn btn--primary" id="createLobbySubmit">Опубликовать</button>
                 </div>
             </form>
         </dialog>
-    </section>
+    </main>
+
     <!--Подвал: рендерится из js/components/footer.js-->
     <footer id="footerContent"></footer>
     <script type="module" src="../js/pages/match.js"></script>

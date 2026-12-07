@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D1015">
     <link rel="icon" type="image/png" href="../img/flockLogo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <title>Flock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Flock — вход и регистрация</title>
+    <link rel="stylesheet" type="text/css" href="../css/base.css">
     <link rel="stylesheet" type="text/css" href="../css/loginStyles.css">
 </head>
 <body>
@@ -15,10 +17,18 @@
     <header></header>
 
     <!--Основной контент-->
-    <section id="mainContent">
-        <div class="authContainer">
+    <main id="mainContent" class="authPage">
+        <div class="authShell">
+            <div class="authBrand">
+                <img src="../img/flockLogo.png" alt="" class="authBrand__logo">
+                <span class="authBrand__name">FLOCK</span>
+            </div>
+
             <div class="authCard">
+                <p class="authEyebrow">Аккаунт Flock</p>
                 <h1 class="authTitle" id="authTitle">Регистрация</h1>
+                <p class="authLead">Один аккаунт для подбора, друзей и чата.</p>
+
                 <form class="authForm" id="authForm" novalidate>
                     <label class="authField" id="usernameField">
                         <span>Ник</span>
@@ -45,12 +55,13 @@
                     </div>
 
                     <div class="authActions">
-                        <button class="primaryButton" id="authSubmit" type="submit">Зарегистрироваться</button>
+                        <button class="btn btn--primary btn--lg btn--block authSubmit" id="authSubmit" type="submit">Зарегистрироваться</button>
                     </div>
                 </form>
             </div>
         </div>
-    </section>
+    </main>
+
     <!--Подвал: рендерится из js/components/footer.js-->
     <footer id="footerContent"></footer>
     <script type="module" src="../js/pages/auth-page.js"></script>

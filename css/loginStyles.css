@@ -1,389 +1,299 @@
-* {
-    font-family: Oswald;
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-header {
+/* ==========================================================================
+   Flock — страница авторизации (html/loginPage.html)
+   Общие токены, сброс, типографика, кнопки, инпуты, хедер, футер и .adSlot
+   живут в css/base.css. Здесь только секции этой страницы.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Каркас страницы
+   -------------------------------------------------------------------------- */
+body {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.authPage {
     position: relative;
-    padding: 15px 5%;
-    background-color: #191919;
-    font-family: Arial, sans-serif;
+    flex: 1 1 auto;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: clamp(32px, 6vw, 72px) 24px;
+    background-color: var(--color-bg);
+    background-image:
+        radial-gradient(52% 62% at 10% 0%, rgba(46, 197, 109, 0.16), transparent 62%),
+        radial-gradient(46% 58% at 92% 100%, rgba(46, 197, 109, 0.08), transparent 60%),
+        linear-gradient(160deg, #10141B 0%, var(--color-bg) 55%, var(--color-bg-deep) 100%);
 }
-.left-section {
-    display: flex;
-    gap: 20px;
-}
-.center-section {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+
+/* Тонкая техническая сетка в стиле FACEIT; растворяется к краям */
+.authPage::before {
+    content: "";
     position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(62% 62% at 50% 42%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(62% 62% at 50% 42%, #000 0%, transparent 100%);
+    pointer-events: none;
 }
-.right-section {
+
+.authShell {
+    position: relative;
+    z-index: 1;
     display: flex;
-    gap: 20px;
-}
-.logo {
-    height: 40px;
-    width: auto;
-    border-radius: 5px;
-}
-.mobileNav {
-    display: contents;
-}
-.navToggle {
-    display: none;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 5px;
-    width: 44px;
-    height: 44px;
-    padding: 10px;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-}
-.navToggle span {
-    display: block;
-    width: 22px;
-    height: 2px;
-    border-radius: 2px;
-    background-color: #2EC56D;
-    transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.navOpen .navToggle span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-}
-.navOpen .navToggle span:nth-child(2) {
-    opacity: 0;
-}
-.navOpen .navToggle span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
-}
-a {
-    text-decoration: none;
-    color: #2EC56D;
-    font-weight: 500;
-    transition: color 0.3s;
-    white-space: nowrap;
-}
-
-body {
-    background-color: #101010;
-}
-html, body { height: 100%; }
-#mainContent {
-    min-height: calc(100vh - 150px - 60px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-.authContainer { width: 100%; max-width: 560px; }
-.authCard {
-    background: #1A1A1A;
-    border-radius: 14px;
-    padding: 24px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-}
-.authTitle { color: #2EC56D; text-align: center; margin-bottom: 16px; font-size: 36px; }
-.authForm { display: flex; flex-direction: column; gap: 12px; }
-.authField { display: flex; flex-direction: column; gap: 6px; }
-.authField span { color: #8DEEB5; font-size: 14px; }
-.authField input {
-    height: 44px;
-    border-radius: 10px;
-    border: 1px solid #2A2A2A;
-    background: #1C1C1C;
-    color: #EAEAEA;
-    padding: 0 14px;
-}
-.authField input::placeholder { color: #7A7A7A; }
-.authField input:focus { outline: none; border-color: #2EC56D; }
-.authField[hidden] { display: none; }
-
-.authMessage {
-    margin: 0;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid #A33;
-    background: #3A1414;
-    color: #FFB4B4;
-    font-size: 14px;
-    line-height: 1.4;
-}
-.authMessage[hidden] { display: none; }
-.authMessage.is-info {
-    border-color: #2EC56D;
-    background: #12301F;
-    color: #8DEEB5;
-}
-
-.switchAuth { display: flex; gap: 8px; justify-content: center; color: #EAEAEA; margin-top: 6px; }
-.linkButton {
-    background: transparent;
-    color: #2EC56D;
-    border: none;
-    cursor: pointer;
-    text-decoration: underline;
-}
-.linkButton:hover { color: #27ad5f; }
-
-.authActions { margin-top: 10px; }
-.primaryButton {
-    width: 100%; height: 46px; border-radius: 10px;
-    background: #2EC56D; color: #0B0B0B; border: 1px solid #2EC56D;
-    font-weight: 600; cursor: pointer;
-}
-.primaryButton:hover { background: #27ad5f; border-color: #27ad5f; }
-.primaryButton:disabled { opacity: 0.6; cursor: default; }
-.linkButton:disabled { opacity: 0.6; cursor: default; }
-#footerContent {
-    background-color: black;
     width: 100%;
-    height: 150px;
-    color: white;
-    padding-top: 20px;
-    padding-left: 20px;
-    margin-top: 20px;
+    max-width: 460px;
 }
-.centerSectionFooter {
+
+/* --------------------------------------------------------------------------
+   2. Брендовый бейдж
+   -------------------------------------------------------------------------- */
+.authBrand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 6px 16px 6px 6px;
+    background-color: rgba(21, 26, 35, 0.72);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.authBrand__logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    object-fit: cover;
+}
+
+.authBrand__name {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--color-text);
+}
+
+/* --------------------------------------------------------------------------
+   3. Карточка входа / регистрации
+   -------------------------------------------------------------------------- */
+.authCard {
+    width: 100%;
+    padding: clamp(24px, 4vw, 36px);
+    background-image: linear-gradient(180deg, rgba(35, 43, 57, 0.55), transparent 180px);
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.authEyebrow {
+    margin-bottom: 10px;
+    color: var(--color-accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.authTitle {
+    font-size: clamp(28px, 4vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.authLead {
+    margin-top: 10px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.5;
     text-align: center;
 }
-.contactsFooter {
+
+/* --------------------------------------------------------------------------
+   4. Поля формы
+   Базовые стили инпутов, фокуса и плейсхолдеров — в css/base.css.
+   -------------------------------------------------------------------------- */
+.authForm {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.authField {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.authField span {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   5. Сообщения валидации и Supabase
+   Классы is-error / is-info переключает js/pages/auth-page.js.
+   -------------------------------------------------------------------------- */
+.authMessage {
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.authMessage.is-error {
+    border-color: rgba(255, 107, 107, 0.35);
+    background-color: rgba(255, 107, 107, 0.1);
+    color: #FFB4B4;
+}
+
+.authMessage.is-info {
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+}
+
+/* --------------------------------------------------------------------------
+   6. Переключение режима и отправка
+   -------------------------------------------------------------------------- */
+.switchAuth {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-}
-.contacts {
-    display: inline;
-    text-align: center;  
+    justify-content: center;
+    gap: 6px;
+    color: var(--color-text-muted);
+    font-size: 14px;
 }
 
-/* --- Мобильная адаптация: шапка и футер (Этап 1) --- */
+.linkButton {
+    color: var(--color-accent);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color var(--transition);
+}
+
+.linkButton:hover {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+}
+
+.linkButton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    text-decoration: none;
+}
+
+.authActions {
+    margin-top: 4px;
+}
+
+.authSubmit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Адаптив: 1024 / 768 / 480
+   -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
-    header {
-        padding: 12px 3%;
+    .authPage {
+        padding: 40px 20px;
     }
-    .left-section,
-    .right-section {
-        gap: 14px;
-    }
-    .logo {
-        height: 36px;
-    }
-    header a {
-        font-size: 15px;
+
+    .authShell {
+        max-width: 440px;
     }
 }
 
 @media (max-width: 768px) {
-    header {
-        justify-content: space-between;
-        padding: 10px 16px;
-        z-index: 20;
-    }
-    .center-section {
-        position: static;
-        transform: none;
-        gap: 10px;
-    }
-    .center-section .logo {
-        height: 32px;
-    }
-    .center-section a {
-        font-size: 20px;
-    }
-    .navToggle {
-        display: flex;
-    }
-    .mobileNav {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        display: flex;
-        flex-direction: column;
-        max-height: calc(100vh - 60px);
-        overflow-y: auto;
-        background-color: #191919;
-        border-top: 1px solid #2C2C2C;
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(-6px);
-        pointer-events: none;
-        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-        z-index: 30;
-    }
-    .navOpen .mobileNav {
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-        pointer-events: auto;
-    }
-    .right-section,
-    .left-section {
-        flex-direction: column;
-        gap: 0;
-    }
-    .mobileNav a {
-        display: block;
-        padding: 14px 20px;
-        font-size: 18px;
-    }
-    .mobileNav .left-section {
-        border-top: 1px solid #2C2C2C;
+    .authPage {
+        padding: 28px 16px 36px;
     }
 
-    #footerContent {
-        height: auto;
-        min-height: 150px;
-        padding: 24px 16px 28px;
-    }
-    .centerSectionFooter {
-        font-size: 15px;
-        line-height: 1.5;
-        max-width: 520px;
-        margin: 0 auto;
-    }
-    .contactsFooter {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 24px;
-        margin-top: 16px;
-    }
-    .contacts {
-        display: block;
-    }
-    .contacts a {
-        display: inline-block;
-        padding: 8px 12px;
-    }
-}
-
-@media (max-width: 480px) {
-    header {
-        padding: 8px 12px;
-    }
-    .center-section .logo {
-        height: 30px;
-    }
-    .center-section a {
-        font-size: 18px;
-    }
-    .mobileNav a {
-        padding: 12px 16px;
-        font-size: 16px;
-    }
-
-    #footerContent {
-        padding: 20px 12px;
-    }
-    .centerSectionFooter {
-        font-size: 14px;
-    }
-    .contactsFooter {
-        gap: 16px;
-    }
-}
-
-/* --- Этап 2: адаптация страницы авторизации --- */
-@media (max-width: 1024px) {
-    #mainContent {
-        padding: 16px;
-    }
-    .authContainer {
-        max-width: 520px;
-    }
-    .authCard {
-        padding: 22px;
-    }
-    .authTitle {
-        font-size: 32px;
-    }
-}
-
-@media (max-width: 768px) {
-    #mainContent {
-        padding: 16px 12px 24px;
-    }
-    .authContainer {
+    .authShell {
         max-width: 100%;
     }
+
     .authCard {
-        padding: 20px 18px;
-        border-radius: 12px;
+        padding: 24px 20px;
     }
+
     .authTitle {
-        font-size: 28px;
-        margin-bottom: 14px;
+        font-size: clamp(24px, 5vw, 30px);
     }
+
     .authForm {
-        gap: 12px;
+        gap: 14px;
+        margin-top: 20px;
     }
 
     /* 16px — чтобы мобильные браузеры не масштабировали страницу при фокусе */
     .authField input {
-        height: 48px;
+        min-height: 48px;
         font-size: 16px;
-        padding: 0 12px;
-    }
-    .authField span {
-        font-size: 14px;
     }
 
-    .primaryButton {
-        height: 48px;
+    .authSubmit {
+        min-height: 50px;
         font-size: 16px;
-    }
-    .authMessage {
-        font-size: 14px;
     }
 
     .switchAuth {
-        flex-wrap: wrap;
-        font-size: 16px;
-        row-gap: 2px;
+        font-size: 15px;
     }
+
     .linkButton {
         min-height: 40px;
-        padding: 4px 2px;
-        font-size: 16px;
+        font-size: 15px;
     }
 }
 
 @media (max-width: 480px) {
-    #mainContent {
-        padding: 12px 10px 20px;
-    }
-    .authCard {
-        padding: 18px 14px;
-        border-radius: 10px;
-    }
-    .authTitle {
-        font-size: 26px;
-    }
-    .authField input {
-        height: 46px;
-    }
-    .primaryButton {
-        height: 46px;
+    .authPage {
+        padding: 20px 12px 28px;
     }
 
-    /* «Уже есть аккаунт?» и ссылка — в две строки по центру */
+    .authCard {
+        padding: 20px 16px;
+        border-radius: var(--radius-md);
+    }
+
+    .authTitle {
+        font-size: 24px;
+    }
+
+    .authLead {
+        font-size: 13px;
+    }
+
     .switchAuth {
         flex-direction: column;
-        align-items: center;
-        gap: 0;
+        gap: 2px;
     }
+
     .linkButton {
         width: 100%;
         text-align: center;

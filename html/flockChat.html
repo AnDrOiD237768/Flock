@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0D1015">
     <link rel="icon" type="image/png" href="../img/flockLogo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <title>Flock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Flock — чат</title>
+    <link rel="stylesheet" type="text/css" href="../css/base.css">
     <link rel="stylesheet" type="text/css" href="../css/flockChatStyles.css">
 </head>
 <body>
@@ -15,24 +17,44 @@
     <header></header>
 
     <!--Основной контент-->
-    <section id="mainContent">
-        <div id="chat">
+    <main id="mainContent" class="chatPage">
+        <!-- Левая колонка: список диалогов и реклама (только десктоп) -->
+        <aside class="chatSidebar" aria-label="Диалоги">
+            <div class="chatSidebar__head">
+                <h1 id="friendHeader">Диалоги</h1>
+            </div>
+
+            <!-- Сюда js/pages/chat.js добавляет .friendBlock -->
+            <div id="friendsList" class="chatDialogList">
+                <p id="dialogsEmpty" class="listEmpty" hidden>Диалогов пока нет</p>
+            </div>
+
+            <!-- Рекламный слот: прямоугольник. Скрыт на мобильных (<= 768px). -->
+            <aside hidden class="adSlot adSlot--rect chatSidebarAd" aria-label="Рекламный блок">
+                <span class="adSlot__label">Реклама</span>
+                <div class="adSlot__content" data-ad-slot="chat-sidebar">
+                    <!-- Вставьте код баннера РСЯ / AdSense внутрь .adSlot__content -->
+                    <span class="adSlot__placeholder">300 × 250</span>
+                </div>
+            </aside>
+        </aside>
+
+        <!-- Правая колонка: активный чат -->
+        <section id="chat" class="chatPanel" aria-label="Чат">
             <div class="chatHeaderBar">
                 <button id="chatBack" class="chatBack" type="button" aria-label="Назад к диалогам">←</button>
                 <h1 id="chatHeader">Flock Chat</h1>
             </div>
+
             <div id="chatMessages" class="chatMessages">
                 <p id="messagesEmpty" class="chatEmpty">Выберите диалог из списка</p>
             </div>
+
             <form id="chatForm" class="chatInput">
                 <input id="messageInput" type="text" placeholder="Выберите диалог..." autocomplete="off" maxlength="4000" disabled />
-                <button id="sendButton" class="sendButton" type="submit" disabled>Отправить</button>
+                <button id="sendButton" class="btn btn--primary sendButton" type="submit" disabled>Отправить</button>
             </form>
-        </div>
-        <div id="friendsList">
-            <h1 id="friendHeader">Диалоги</h1>
-            <p id="dialogsEmpty" class="listEmpty" hidden>Диалогов пока нет</p>
-        </div>
+        </section>
 
         <!--Шаблон элемента списка диалогов-->
         <template id="dialogTemplate">
@@ -49,7 +71,8 @@
         <template id="messageTemplate">
             <div class="message"></div>
         </template>
-    </section>
+    </main>
+
     <!--Подвал: рендерится из js/components/footer.js-->
     <footer id="footerContent"></footer>
     <script type="module" src="../js/pages/chat.js"></script>

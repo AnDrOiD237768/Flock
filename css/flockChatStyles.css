@@ -1,652 +1,486 @@
-::-webkit-scrollbar {
-    width: 0px;
-}
-* {
-    font-family: Oswald;    
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: relative;
-    padding: 15px 5%;
-    background-color: #191919;
-    font-family: Arial, sans-serif;
-}
-.left-section {
-    display: flex;
-    gap: 20px;
-}
-.center-section {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-}
-.right-section {
-    display: flex;
-    gap: 20px;
-}
-.logo {
-    height: 40px;
-    width: auto;
-    border-radius: 5px;
-}
-.mobileNav {
-    display: contents;
-}
-.navToggle {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    width: 44px;
-    height: 44px;
-    padding: 10px;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-}
-.navToggle span {
-    display: block;
-    width: 22px;
-    height: 2px;
-    border-radius: 2px;
-    background-color: #2EC56D;
-    transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.navOpen .navToggle span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-}
-.navOpen .navToggle span:nth-child(2) {
-    opacity: 0;
-}
-.navOpen .navToggle span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
-}
-a {
-    text-decoration: none;
-    color: #2EC56D;
-    font-weight: 500;
-    transition: color 0.3s;
-    white-space: nowrap;
-}
+/* ==========================================================================
+   Flock — страница чата (html/flockChat.html)
+   Общие токены, сброс, типографика, кнопки, инпуты, хедер, футер и .adSlot
+   живут в css/base.css. Здесь только секции этой страницы.
+   ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   1. Каркас страницы
+   -------------------------------------------------------------------------- */
 body {
-    background-color: #101010;
-}
-#mainContent {
     display: flex;
-    align-items: flex-start;
-    gap: 20px;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
 }
-#friendsList {
-    overflow-y: scroll;
-    text-align: center;
-    width: 300px;
-    max-height: 95vh;
-    flex-shrink: 0;
-    order: 1;
+
+.chatPage {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 16px;
+    width: min(100% - 48px, 1400px);
+    height: calc(100vh - var(--header-h));
+    height: calc(100dvh - var(--header-h));
+    min-height: 520px;
+    margin-inline: auto;
+    padding-block: 20px;
 }
-#friendsList::-webkit-scrollbar {
-    background-color: #1D1D1D;
+
+.chatSidebar,
+.chatPanel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
 }
+
+/* --------------------------------------------------------------------------
+   2. Левая колонка: заголовок и список диалогов
+   -------------------------------------------------------------------------- */
+.chatSidebar__head {
+    flex: 0 0 auto;
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--color-border);
+}
+
 #friendHeader {
-    color: #2EC56D;
-    background-color: #1B1B1B;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
-#chat {
-    padding-top: 10px;
-    text-align: center;
-    flex: 1;
-    order: 2;
+
+.chatDialogList {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    height: 95vh;
-}
-#chat h1 {
-    color: #2EC56D;
-}
-/* Чат: список сообщений */
-.chatMessages {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 10px 20px 20px 20px;
+    gap: 4px;
+    min-height: 0;
+    padding: 8px;
     overflow-y: auto;
-    flex: 1;
-    border-radius: 10px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface-3) transparent;
 }
 
-/* Базовый стиль сообщения */
-.message {
-    display: inline-block;
-    max-width: 70%;
-    padding: 10px 14px;
-    border-radius: 14px;
-    line-height: 1.3;
-    color: #EAEAEA;
-    word-wrap: break-word;
-    white-space: pre-wrap;
-}
-
-/* Входящее (слева) */
-.message.incoming {
-    align-self: flex-start;
-    background: #8DEEB5;
-    color: #0B0B0B;
-    border-top-left-radius: 6px;
-}
-
-/* Исходящее (справа) */
-.message.outgoing {
-    align-self: flex-end;
-    background: #2EC56D;
-    color: #0B0B0B;
-    border-top-right-radius: 6px;
-}
-
-/* Кастомная прокрутка в чате */
-.chatMessages {
-    scrollbar-width: thin; /* Firefox */
-    scrollbar-color: #2EC56D #1A1A1A; /* Firefox */
-}
-.chatMessages::-webkit-scrollbar {
-    width: 10px;
-}
-.chatMessages::-webkit-scrollbar-track {
-    background: #1A1A1A;
-    border-radius: 10px;
-}
-.chatMessages::-webkit-scrollbar-thumb {
-    background: #2EC56D;
-    border-radius: 10px;    
-}
-.chatMessages::-webkit-scrollbar-thumb:hover {
-    background: #219451;
-}
-.chatMessages::-webkit-scrollbar-button {
-    width: 0;
-    height: 0;
-    display: none;
-}
-
-/* Поле ввода */
-.chatInput {
-    border-top: 1px solid #2A2A2A;
-    padding: 10px 20px;
-    background: #121212;
-    display: flex;
-    gap: 10px;
-}
-.chatInput input[type="text"] {
-    width: 100%;
-    height: 44px;
-    border-radius: 10px;
-    border: 1px solid #2A2A2A;
-    background: #1C1C1C;
-    color: #EAEAEA;
-    padding: 0 14px;
-}
-.sendButton {
-    min-width: 120px;
-    height: 44px;
-    border-radius: 10px;
-    border: 1px solid #2EC56D;
-    background: #2EC56D;
-    color: #0B0B0B;
-    font-weight: 600;
-    cursor: pointer;
-}
-.sendButton:hover {
-    background: #27ad5f;
-    border-color: #27ad5f;
-}
-.sendButton:active {
-    background: #219451;
-    border-color: #219451;
-}
-.sendButton:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(46,197,109,0.25);
-}
-.chatInput input[type="text"]::placeholder {
-    color: #7A7A7A;
-}
-.chatInput input[type="text"]:focus {
-    outline: none;
-    border-color: #2EC56D;
-}
 .friendBlock {
-    padding-top: 10px;
-    min-height: 70px;
-    max-height: 100px;
-    max-width: 300px;
-    background-color: #1D1D1D;
     display: flex;
-    border-bottom: 1px solid black;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+        background-color var(--transition),
+        border-color var(--transition),
+        box-shadow var(--transition);
 }
-.friendBlock img {
-    margin-left: 10px;
-    min-width: 40px;
-    max-height: 40px;
-}
+
 .friendBlock:hover {
-    background-color: #252525;
+    background-color: var(--color-surface-2);
 }
+
+.friendBlock.active {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-border);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.playerAvatar {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--color-surface-2);
+}
+
 .friendTextInfo {
-    margin-left: 20px;
     display: flex;
     flex-direction: column;
-}
-.friendTextInfo .friendNickname {
-    color: #2EC56D;
-}
-.friendTextInfo .lastMessage {
-    color: #8DEEB5;
-}
-
-/* Живой чат: активный диалог, пустые состояния и длинные превью */
-#friendsList .friendBlock {
-    cursor: pointer;
-}
-#friendsList .friendBlock.active {
-    background-color: #252525;
-    box-shadow: inset 3px 0 0 #2EC56D;
-}
-.friendTextInfo {
+    gap: 2px;
     min-width: 0;
 }
-.friendTextInfo .friendNickname,
-.friendTextInfo .lastMessage {
+
+.friendNickname {
     overflow: hidden;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.listEmpty {
-    padding: 24px 12px;
-    color: #8DEEB5;
+
+.lastMessage {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
+
+/* Рекламный слот внизу сайдбара; на мобильных скрывается */
+.chatSidebarAd {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Правая колонка: шапка чата
+   -------------------------------------------------------------------------- */
+.chatHeaderBar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    padding: 14px 20px;
+    background-color: var(--color-surface-2);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.chatBack {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    color: var(--color-accent);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color var(--transition),
+        border-color var(--transition);
+}
+
+.chatBack:hover {
+    background-color: var(--color-surface-3);
+    border-color: var(--color-border-strong);
+}
+
+#chatHeader {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   4. Лента сообщений
+   #chatMessages остаётся scroll-контейнером: chat.js добавляет .message
+   напрямую, без промежуточных обёрток.
+   -------------------------------------------------------------------------- */
+.chatMessages {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--color-bg-deep);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface-3) transparent;
+}
+
+.chatMessages::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.chatMessages::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+.chatMessages::-webkit-scrollbar-thumb {
+    background-color: var(--color-surface-3);
+    border: 2px solid var(--color-bg-deep);
+    border-radius: var(--radius-pill);
+}
+
+.message {
+    max-width: 68%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.message.incoming {
+    align-self: flex-start;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-bottom-left-radius: 4px;
+    color: var(--color-text);
+}
+
+.message.outgoing {
+    align-self: flex-end;
+    background-color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+    border-bottom-right-radius: 4px;
+    color: var(--color-on-accent);
+    box-shadow: 0 8px 20px rgba(46, 197, 109, 0.16);
+}
+
+.listEmpty {
+    padding: 24px 14px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
 .chatEmpty {
     margin: auto;
     padding: 24px;
-    color: #8DEEB5;
-}
-
-#footerContent {
-    background-color: black;
-    width: 100%;
-    height: 150px;
-    color: white;
-    padding-top: 20px;
-    padding-left: 20px;
-}
-.centerSectionFooter {
+    color: var(--color-text-muted);
+    font-size: 15px;
     text-align: center;
 }
-.contactsFooter {
+
+/* --------------------------------------------------------------------------
+   5. Поле ввода
+   -------------------------------------------------------------------------- */
+.chatInput {
+    display: flex;
     align-items: center;
-}
-.contacts {
-    display: inline;
-    text-align: center;  
+    gap: 10px;
+    flex: 0 0 auto;
+    padding: 12px 16px;
+    background-color: var(--color-surface-2);
+    border-top: 1px solid var(--color-border);
 }
 
-/* --- Мобильная адаптация: шапка и футер (Этап 1) --- */
+.chatInput input[type="text"] {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+}
+
+.sendButton {
+    flex: 0 0 auto;
+    min-width: 110px;
+}
+
+.sendButton:disabled,
+.chatInput input[type="text"]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   6. Адаптив: 1024 / 768 / 480
+   -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
-    header {
-        padding: 12px 3%;
-    }
-    .left-section,
-    .right-section {
-        gap: 14px;
-    }
-    .logo {
-        height: 36px;
-    }
-    header a {
-        font-size: 15px;
-    }
-}
-
-@media (max-width: 768px) {
-    header {
-        justify-content: space-between;
-        padding: 10px 16px;
-        z-index: 20;
-    }
-    .center-section {
-        position: static;
-        transform: none;
-        gap: 10px;
-    }
-    .center-section .logo {
-        height: 32px;
-    }
-    .center-section a {
-        font-size: 20px;
-    }
-    .navToggle {
-        display: flex;
-    }
-    .mobileNav {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        display: flex;
-        flex-direction: column;
-        max-height: calc(100vh - 60px);
-        overflow-y: auto;
-        background-color: #191919;
-        border-top: 1px solid #2C2C2C;
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(-6px);
-        pointer-events: none;
-        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-        z-index: 30;
-    }
-    .navOpen .mobileNav {
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-        pointer-events: auto;
-    }
-    .right-section,
-    .left-section {
-        flex-direction: column;
-        gap: 0;
-    }
-    .mobileNav a {
-        display: block;
-        padding: 14px 20px;
-        font-size: 18px;
-    }
-    .mobileNav .left-section {
-        border-top: 1px solid #2C2C2C;
-    }
-
-    #footerContent {
-        height: auto;
-        min-height: 150px;
-        padding: 24px 16px 28px;
-    }
-    .centerSectionFooter {
-        font-size: 15px;
-        line-height: 1.5;
-        max-width: 520px;
-        margin: 0 auto;
-    }
-    .contactsFooter {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 24px;
-        margin-top: 16px;
-    }
-    .contacts {
-        display: block;
-    }
-    .contacts a {
-        display: inline-block;
-        padding: 8px 12px;
-    }
-}
-
-@media (max-width: 480px) {
-    header {
-        padding: 8px 12px;
-    }
-    .center-section .logo {
-        height: 30px;
-    }
-    .center-section a {
-        font-size: 18px;
-    }
-    .mobileNav a {
-        padding: 12px 16px;
-        font-size: 16px;
-    }
-
-    #footerContent {
-        padding: 20px 12px;
-    }
-    .centerSectionFooter {
-        font-size: 14px;
-    }
-    .contactsFooter {
-        gap: 16px;
-    }
-}
-
-/* --- Этап 4: адаптация страницы чата --- */
-.chatBack {
-    display: none;
-}
-.chatHeaderBar {
-    display: block;
-}
-
-@media (max-width: 1024px) {
-    #mainContent {
+    .chatPage {
+        grid-template-columns: 280px minmax(0, 1fr);
         gap: 12px;
+        width: min(100% - 32px, 1400px);
+        padding-block: 16px;
     }
-    #friendsList {
-        width: 260px;
-        max-height: 95vh;
-        max-height: 95dvh;
+
+    .chatSidebar__head {
+        padding: 14px 16px;
     }
-    #chat {
-        min-width: 0;
-        height: 95vh;
-        height: 95dvh;
+
+    .chatHeaderBar {
+        padding: 12px 16px;
     }
-    #chatHeader {
-        font-size: 26px;
+
+    .chatMessages {
+        padding: 16px;
     }
+
     .message {
-        max-width: 78%;
+        max-width: 76%;
     }
 }
 
+/* Мобильный app-режим: «Список диалогов ⇄ Активный чат» */
 @media (max-width: 768px) {
     body {
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
         height: var(--chat-vh, 100dvh);
+        min-height: 0;
         overflow: hidden;
     }
+
     body > header {
         flex: 0 0 auto;
     }
+
     #footerContent {
         display: none;
     }
 
-    #mainContent {
+    #mainContent.chatPage {
         flex: 1 1 auto;
         display: flex;
         flex-direction: column;
-        align-items: stretch;
         gap: 0;
-        min-width: 0;
+        width: 100%;
+        height: auto;
         min-height: 0;
+        margin: 0;
+        padding: 0;
     }
 
-    #friendsList,
-    #chat {
-        order: 0;
+    .chatSidebar,
+    .chatPanel {
         flex: 1 1 auto;
         width: 100%;
-        max-width: none;
-        height: auto;
-        max-height: none;
-        min-width: 0;
         min-height: 0;
+        border: 0;
+        border-radius: 0;
     }
 
-    #friendsList {
-        overflow-y: auto;
-        text-align: left;
-        overscroll-behavior: contain;
-    }
-    #chat {
-        display: none;
-        padding-top: 0;
-    }
-    #mainContent.is-chat-open #chat {
+    .chatSidebar {
         display: flex;
     }
-    #mainContent.is-chat-open #friendsList {
+
+    .chatPanel {
         display: none;
+    }
+
+    #mainContent.is-chat-open .chatSidebar {
+        display: none;
+    }
+
+    #mainContent.is-chat-open .chatPanel {
+        display: flex;
+    }
+
+    .chatSidebarAd {
+        display: none;
+    }
+
+    .chatSidebar__head {
+        padding: 14px 16px;
     }
 
     #friendHeader {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        padding: 12px;
-        font-size: 20px;
-        text-align: center;
+        font-size: 18px;
     }
-    #friendsList .friendBlock {
-        width: 100%;
-        max-width: none;
+
+    .chatDialogList {
+        gap: 2px;
+        padding: 6px;
+        overscroll-behavior: contain;
+    }
+
+    .friendBlock {
         min-height: 64px;
-        max-height: none;
-        align-items: center;
         padding: 10px 12px;
     }
-    #friendsList .friendBlock img {
-        margin-left: 0;
+
+    .playerAvatar {
         width: 40px;
-        min-width: 40px;
         height: 40px;
-        max-height: 40px;
-        object-fit: cover;
     }
-    #friendsList .friendTextInfo {
-        flex: 1 1 auto;
-        min-width: 0;
-        margin-left: 12px;
-        padding-right: 4px;
-    }
-    #friendsList .friendTextInfo p {
-        text-align: left;
+
+    .chatBack {
+        display: inline-flex;
     }
 
     .chatHeaderBar {
-        display: flex;
-        align-items: center;
-        flex: 0 0 auto;
-        gap: 8px;
-        padding: 8px 12px 8px 6px;
-        border-bottom: 1px solid #2A2A2A;
-        background: #141414;
+        padding: 8px 12px 8px 8px;
     }
-    .chatBack {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex: 0 0 44px;
-        width: 44px;
-        height: 44px;
-        border: 1px solid #2A2A2A;
-        border-radius: 10px;
-        background: #1C1C1C;
-        color: #2EC56D;
-        font-size: 22px;
-        line-height: 1;
-        cursor: pointer;
-    }
-    .chatBack:active {
-        background: #252525;
-    }
+
     #chatHeader {
-        flex: 1 1 auto;
-        min-width: 0;
-        font-size: 20px;
-        text-align: left;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 18px;
     }
 
     .chatMessages {
-        min-height: 0;
-        padding: 10px 12px 14px;
+        padding: 12px 12px 14px;
         gap: 8px;
         overscroll-behavior: contain;
     }
+
     .message {
         max-width: 85%;
-        overflow-wrap: anywhere;
-        word-break: break-word;
     }
 
     .chatInput {
-        flex: 0 0 auto;
         gap: 8px;
         padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
     }
+
+    /* 16px — анти-зум на iOS */
     .chatInput input[type="text"] {
-        min-width: 0;
+        min-height: 46px;
         height: 46px;
         font-size: 16px;
     }
+
     .sendButton {
-        flex: 0 0 auto;
         min-width: 96px;
-        height: 46px;
+        min-height: 46px;
     }
 }
 
 @media (max-width: 480px) {
+    .chatSidebar__head {
+        padding: 12px 14px;
+    }
+
     #friendHeader {
-        padding: 10px;
-        font-size: 18px;
+        font-size: 16px;
     }
-    #friendsList .friendBlock {
-        padding: 10px;
+
+    .friendBlock {
+        padding: 8px 10px;
     }
-    #friendsList .friendBlock img {
+
+    .playerAvatar {
         width: 36px;
-        min-width: 36px;
         height: 36px;
-        max-height: 36px;
     }
 
     .chatHeaderBar {
-        padding: 8px 10px 8px 4px;
+        padding: 8px 10px 8px 6px;
     }
+
     #chatHeader {
-        font-size: 18px;
+        font-size: 16px;
     }
+
     .chatMessages {
-        padding: 8px 10px 12px;
+        padding: 10px;
     }
+
     .message {
         max-width: 92%;
+        padding: 9px 12px;
     }
+
     .chatInput {
         padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     }
+
     .sendButton {
         min-width: 84px;
-        font-size: 15px;
+        font-size: 14px;
     }
+
     .listEmpty,
     .chatEmpty {
-        font-size: 15px;
+        font-size: 14px;
     }
 }

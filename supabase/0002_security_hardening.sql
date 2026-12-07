@@ -112,6 +112,10 @@ grant update (status) on public.friend_requests to authenticated;
 -- public = true, поэтому прямые ссылки /storage/v1/object/public/avatars/...
 -- работают без policy avatars_public_read. Сама policy разрешала листинг
 -- всех файлов бакета, поэтому удаляем её.
+--
+-- M-9 fix: SELECT только в собственной папке. Он нужен Storage API для
+-- upsert-загрузки (проверка существования объекта), но не открывает
+-- анонимный листинг бакета.
 -- ---------------------------------------------------------------------------
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -128,6 +132,16 @@ set public = excluded.public,
     allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists avatars_public_read on storage.objects;
+
+drop policy if exists avatars_select_own on storage.objects;
+create policy avatars_select_own
+    on storage.objects
+    for select
+    to authenticated
+    using (
+        bucket_id = 'avatars'
+        and (storage.foldername(name))[1] = auth.uid()::text
+    );
 
 -- Сбрасываем кеш схемы PostgREST, чтобы новые права применились сразу.
 notify pgrst, 'reload schema';

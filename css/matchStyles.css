@@ -1,638 +1,741 @@
-* {
-    font-family: Oswald;
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: relative;
-    padding: 15px 5%;
-    background-color: #191919;
-    font-family: Arial, sans-serif;
-}
-.left-section {
-    display: flex;
-    gap: 20px;
-}
-.center-section {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-}
-.right-section {
-    display: flex;
-    gap: 20px;
-}
-.logo {
-    height: 40px;
-    width: auto;
-    border-radius: 5px;
-}
-.mobileNav {
-    display: contents;
-}
-.navToggle {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    width: 44px;
-    height: 44px;
-    padding: 10px;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-}
-.navToggle span {
-    display: block;
-    width: 22px;
-    height: 2px;
-    border-radius: 2px;
-    background-color: #2EC56D;
-    transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.navOpen .navToggle span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-}
-.navOpen .navToggle span:nth-child(2) {
-    opacity: 0;
-}
-.navOpen .navToggle span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
-}
-a {
-    text-decoration: none;
-    color: #2EC56D;
-    font-weight: 500;
-    transition: color 0.3s;
-    white-space: nowrap;
+/* ==========================================================================
+   Flock — страница поиска лобби (html/matchPage.html)
+   Общие токены, сброс, типографика, кнопки, инпуты, хедер, футер и .adSlot
+   живут в css/base.css. Здесь только секции этой страницы.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Каркас страницы
+   -------------------------------------------------------------------------- */
+.matchPage {
+    padding-block: 32px 72px;
 }
 
-body {
-    background-color: #101010;
-}
-html, body { height: 100%; }
-#mainContent {
+.matchGrid {
     display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 20px;
-    padding: 20px 5%;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
 }
 
-/* Фильтры */
-#filters {
-    background: #1A1A1A;
-    border-radius: 12px;
-    padding: 16px;
-    height: fit-content;
-    max-height: 80vh;
+.matchSidebar {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: calc(100vh - var(--header-h) - 32px);
+}
+
+/* --------------------------------------------------------------------------
+   2. Заголовок страницы
+   -------------------------------------------------------------------------- */
+.matchHero {
+    margin-bottom: 24px;
+}
+
+.matchHero__title {
+    margin-top: 12px;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.matchHero__lead {
+    max-width: 680px;
+    margin-top: 14px;
+    color: var(--color-text-muted);
+    font-size: clamp(15px, 1.5vw, 17px);
+    line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   3. Рекламные слоты
+   -------------------------------------------------------------------------- */
+.matchAds {
+    margin-bottom: 28px;
+}
+
+.matchRectAd {
+    flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   4. Сайдбар фильтров
+   -------------------------------------------------------------------------- */
+.filtersPanel {
+    min-height: 0;
+    padding: 18px;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     overflow-y: auto;
-    scrollbar-width: thin; /* Firefox */
-    scrollbar-color: #2EC56D #1A1A1A; /* Firefox */
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface-3) transparent;
 }
+
+.filtersPanel::-webkit-scrollbar {
+    width: 8px;
+}
+
+.filtersPanel::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+.filtersPanel::-webkit-scrollbar-thumb {
+    background-color: var(--color-surface-3);
+    border: 2px solid var(--color-surface-1);
+    border-radius: var(--radius-pill);
+}
+
+.filtersPanel::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-accent);
+}
+
 .filtersTitle {
-    color: #2EC56D;
-    margin-bottom: 12px;
-    font-size: 28px;
-}
-.filterGroup { margin-bottom: 18px; }
-.filterGroupTitle { color: #8DEEB5; margin-bottom: 10px; font-size: 18px; }
-.filterOption {
-    color: #EAEAEA;
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 6px 0;
-    font-size: 16px;
-}
-.filterOption input { margin-right: 4px; }
-.filterOption.game .gameIcon {
-    width: 18px; height: 18px; object-fit: contain;
-    filter: grayscale(0.1) brightness(1);
-}
-
-/* WebKit scrollbar for filters */
-#filters::-webkit-scrollbar { width: 10px; }
-#filters::-webkit-scrollbar-track { background: #1A1A1A; border-radius: 8px; }
-#filters::-webkit-scrollbar-thumb { background: #2EC56D; border-radius: 8px; }
-#filters::-webkit-scrollbar-thumb:hover { background: #27ad5f; }
-
-/* Игроки */
-#players {
-    background: #1A1A1A;
-    border-radius: 12px;
-    padding: 16px;
-}
-.playersTitle { color: #2EC56D; margin-bottom: 10px; }
-.playersHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    gap: 12px;
-}
-.playersList { display: flex; flex-direction: column; gap: 12px; }
-.playersEmpty {
-    color: #8DEEB5;
-    text-align: center;
-    padding: 30px 0;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-family: var(--font-display);
     font-size: 18px;
-}
-.playerCard {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #121212;
-    border-radius: 10px;
-    padding: 10px 12px;
-}
-.playerLeft { display: flex; gap: 12px; align-items: center; }
-.playerAvatar { width: 44px; height: 44px; border-radius: 6px; }
-.playerText { display: flex; flex-direction: column; gap: 4px; }
-.playerNick { color: #EAEAEA; font-weight: 600; }
-.playerMeta { color: #8DEEB5; display: flex; gap: 10px; }
-.playerActions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-}
-.closeLobbyBtn {
-    background: transparent;
-    border: 1px solid #2A2A2A;
-    color: #EAEAEA;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-family: inherit;
-    font-size: 14px;
-    cursor: pointer;
-}
-.closeLobbyBtn:hover {
-    border-color: #8DEEB5;
-    color: #8DEEB5;
-}
-.openChatBtn {
-    background: #2EC56D;
-    color: #0B0B0B;
-    border: 1px solid #2EC56D;
-    border-radius: 8px;
-    padding: 8px 12px;
-    text-decoration: none;
     font-weight: 600;
 }
-.openChatBtn:hover { background: #27ad5f; border-color: #27ad5f; }
-#footerContent {
-    background-color: black;
-    width: 100%;
-    height: 150px;
-    color: white;
-    padding-top: 20px;
-    padding-left: 20px;
-    margin-top: 20px;
-}
-.centerSectionFooter {
-    text-align: center;
-}
-.contactsFooter {
-    align-items: center;
-}
-.contacts {
-    display: inline;
-    text-align: center;  
+
+.filtersTitle::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(46, 197, 109, 0.15);
 }
 
-/* Диалог создания анкеты */
+.filterGroup {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.filterGroup:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.filterGroupTitle {
+    margin-bottom: 8px;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.filterOption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+        background-color var(--transition),
+        color var(--transition);
+}
+
+.filterOption:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+/* Кастомный чекбокс: остаётся нативным input, чтобы работали checked/change */
+.filterOption input[type="checkbox"] {
+    order: 3;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    background-color: #10141B;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 6px;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition:
+        background-color var(--transition),
+        border-color var(--transition);
+}
+
+.filterOption input[type="checkbox"]:checked {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1 5.2 4.3 8.5 11 1.5' fill='none' stroke='%2308130C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px 10px;
+}
+
+.filterOption:has(input[type="checkbox"]:checked) {
+    color: var(--color-text);
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.filterOption.game {
+    min-height: 44px;
+}
+
+.filterOption.game:has(input[type="checkbox"]:checked) {
+    background-color: var(--color-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--color-accent-border);
+}
+
+.filterOption.game span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.gameIcon {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+/* --------------------------------------------------------------------------
+   5. Панель анкет
+   -------------------------------------------------------------------------- */
+.playersPanel {
+    min-width: 0;
+    padding: 20px;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.playersHeader {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.playersHeaderText {
+    min-width: 0;
+}
+
+.playersTitle {
+    font-size: clamp(20px, 2.2vw, 24px);
+    font-weight: 600;
+}
+
+.playersLead {
+    margin-top: 6px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.matchCreateBtn {
+    flex-shrink: 0;
+}
+
+.playersList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.playersEmpty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 48px 20px;
+    text-align: center;
+}
+
+.playersEmpty__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 4px;
+    color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-md);
+}
+
+.playersEmpty__icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.playersEmpty__title {
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.playersEmpty__text {
+    max-width: 380px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   6. Карточка анкеты
+   -------------------------------------------------------------------------- */
+.playerCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition:
+        border-color var(--transition),
+        background-color var(--transition),
+        box-shadow var(--transition);
+}
+
+.playerCard:hover {
+    border-color: var(--color-accent-border);
+    background-color: var(--color-surface-3);
+    box-shadow: var(--shadow-sm);
+}
+
+.playerLeft {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.playerAvatar {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    background-color: var(--color-surface-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.playerText {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.playerNick {
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.playerMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.playerChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+}
+
+.playerChip svg {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+}
+
+.playerChip--decency {
+    color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-border);
+}
+
+.playerActions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.playerActions .btn {
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+    border-radius: 10px;
+}
+
+.playerActions .btn--primary {
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Диалог создания анкеты
+   -------------------------------------------------------------------------- */
 .matchDialog {
-    width: min(440px, calc(100vw - 32px));
+    width: min(520px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
     margin: auto;
     padding: 0;
-    border: 1px solid #2A2A2A;
-    border-radius: 12px;
-    background: #1A1A1A;
-    color: #EAEAEA;
+    color: var(--color-text);
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
     overflow-y: auto;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     outline: none;
 }
+
 .matchDialog::backdrop {
-    background: rgba(0, 0, 0, 0.65);
+    background-color: rgba(8, 10, 14, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
+
 .matchForm {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 20px;
+    gap: 16px;
+    padding: 24px;
 }
-.dialogTitle {
-    color: #2EC56D;
-    font-size: 22px;
-    font-weight: 500;
-    margin: 0;
-}
-.formField {
+
+.dialogHead {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
+
+.dialogTitle {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.dialogHint {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.formField {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
 .formLabel {
-    color: #8DEEB5;
-    font-size: 14px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
 }
-.formField input,
-.formField textarea,
-.formField select {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #2A2A2A;
-    border-radius: 8px;
-    background: #121212;
-    color: #EAEAEA;
-    font-family: inherit;
-    font-size: 15px;
-    resize: vertical;
-    appearance: none;
+
+.formRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
 }
-.formField input:focus,
-.formField textarea:focus,
-.formField select:focus {
-    border-color: #2EC56D;
-    outline: none;
-}
-.formField input::placeholder,
-.formField textarea::placeholder {
-    color: #5A5A5A;
-}
+
 .formMessage {
-    color: #FFB4B4;
-    font-size: 14px;
+    padding: 10px 12px;
+    color: var(--color-danger);
+    font-size: 13px;
+    line-height: 1.5;
+    background-color: rgba(255, 107, 107, 0.08);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    border-radius: var(--radius-sm);
 }
+
 .dialogActions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
     justify-content: flex-end;
+    gap: 10px;
     margin-top: 4px;
 }
-.buttonPrimary,
-.buttonSecondary,
-.buttonDanger {
-    padding: 8px 16px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 15px;
-    cursor: pointer;
-    appearance: none;
-    transition: background 0.2s, color 0.2s, border-color 0.2s;
+
+.dialogActions .btn {
+    min-height: 44px;
 }
-.buttonPrimary {
-    background: #2EC56D;
-    color: #101010;
-}
-.buttonPrimary:hover,
-.buttonPrimary:focus-visible {
-    background: #25A85B;
-    outline: none;
-}
-.buttonSecondary {
-    background: transparent;
-    border-color: #2A2A2A;
-    color: #EAEAEA;
-}
-.buttonSecondary:hover,
-.buttonSecondary:focus-visible {
-    border-color: #8DEEB5;
-    color: #8DEEB5;
-    outline: none;
-}
-.buttonPrimary:disabled,
-.buttonSecondary:disabled,
-.buttonDanger:disabled {
-    opacity: 0.5;
+
+#createLobbySubmit:disabled,
+#createLobbySubmit[disabled] {
+    opacity: 0.6;
+    box-shadow: none;
+    transform: none;
     cursor: default;
 }
 
-/* --- Мобильная адаптация: шапка и футер (Этап 1) --- */
+#createLobbySubmit:disabled:hover,
+#createLobbySubmit[disabled]:hover {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+/* --------------------------------------------------------------------------
+   8. Адаптив: 1024 / 768 / 480
+   -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
-    header {
-        padding: 12px 3%;
-    }
-    .left-section,
-    .right-section {
-        gap: 14px;
-    }
-    .logo {
-        height: 36px;
-    }
-    header a {
-        font-size: 15px;
-    }
-}
-
-@media (max-width: 768px) {
-    header {
-        justify-content: space-between;
-        padding: 10px 16px;
-        z-index: 20;
-    }
-    .center-section {
-        position: static;
-        transform: none;
-        gap: 10px;
-    }
-    .center-section .logo {
-        height: 32px;
-    }
-    .center-section a {
-        font-size: 20px;
-    }
-    .navToggle {
-        display: flex;
-    }
-    .mobileNav {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        display: flex;
-        flex-direction: column;
-        max-height: calc(100vh - 60px);
-        overflow-y: auto;
-        background-color: #191919;
-        border-top: 1px solid #2C2C2C;
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(-6px);
-        pointer-events: none;
-        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-        z-index: 30;
-    }
-    .navOpen .mobileNav {
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-        pointer-events: auto;
-    }
-    .right-section,
-    .left-section {
-        flex-direction: column;
-        gap: 0;
-    }
-    .mobileNav a {
-        display: block;
-        padding: 14px 20px;
-        font-size: 18px;
-    }
-    .mobileNav .left-section {
-        border-top: 1px solid #2C2C2C;
+    .matchPage {
+        padding-block: 24px 56px;
     }
 
-    #footerContent {
-        height: auto;
-        min-height: 150px;
-        padding: 24px 16px 28px;
-    }
-    .centerSectionFooter {
-        font-size: 15px;
-        line-height: 1.5;
-        max-width: 520px;
-        margin: 0 auto;
-    }
-    .contactsFooter {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 24px;
-        margin-top: 16px;
-    }
-    .contacts {
-        display: block;
-    }
-    .contacts a {
-        display: inline-block;
-        padding: 8px 12px;
-    }
-}
-
-@media (max-width: 480px) {
-    header {
-        padding: 8px 12px;
-    }
-    .center-section .logo {
-        height: 30px;
-    }
-    .center-section a {
-        font-size: 18px;
-    }
-    .mobileNav a {
-        padding: 12px 16px;
-        font-size: 16px;
-    }
-
-    #footerContent {
-        padding: 20px 12px;
-    }
-    .centerSectionFooter {
-        font-size: 14px;
-    }
-    .contactsFooter {
+    .matchGrid {
+        grid-template-columns: 300px minmax(0, 1fr);
         gap: 16px;
     }
-}
 
-/* --- Этап 3: адаптация страницы поиска лобби --- */
-@media (max-width: 1024px) {
-    #mainContent {
-        grid-template-columns: 280px 1fr;
-        gap: 16px;
-        padding: 16px 3% 24px;
+    .filtersPanel {
+        padding: 16px;
     }
-    #filters {
-        padding: 14px;
+
+    .playersPanel {
+        padding: 16px;
     }
-    .filtersTitle {
-        font-size: 24px;
-    }
-    .filterGroupTitle {
-        font-size: 17px;
-    }
-    #players {
-        padding: 14px;
-    }
+
     .playerCard {
-        padding: 10px;
+        padding: 12px 14px;
     }
 }
 
 @media (max-width: 768px) {
-    #mainContent {
-        grid-template-columns: 1fr;
-        gap: 14px;
-        padding: 12px 16px 24px;
+    .matchPage {
+        padding-block: 20px 48px;
     }
 
-    /* Фильтры: компактный блок с внутренним скроллом */
-    #filters {
-        padding: 14px;
-        max-height: 44vh;
-        overflow-y: auto;
+    .matchHero {
+        margin-bottom: 20px;
     }
+
+    .matchHero__title {
+        font-size: clamp(24px, 6vw, 32px);
+    }
+
+    .matchAds {
+        margin-bottom: 20px;
+    }
+
+    .matchGrid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    /* На мобильных сайдбар не липнет и не скроллится отдельно */
+    .matchSidebar {
+        position: static;
+        max-height: none;
+    }
+
+    .filtersPanel {
+        overflow: visible;
+    }
+
     .filterGroup {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 14px;
-        margin-bottom: 16px;
+        column-gap: 12px;
+        row-gap: 4px;
+        align-items: start;
     }
+
     .filterGroupTitle {
         grid-column: 1 / -1;
         margin-bottom: 4px;
     }
+
     .filterOption {
-        min-height: 40px;
-        align-items: flex-start;
+        min-height: 44px;
+        padding: 6px 8px;
         gap: 8px;
-        padding: 4px 0;
-        margin: 0;
-        min-width: 0;
-    }
-    .filterOption input[type="checkbox"] {
-        width: 18px;
-        height: 18px;
-        margin: 0;
-        accent-color: #2EC56D;
-        flex-shrink: 0;
-    }
-    .filterOption.game .gameIcon {
-        width: 20px;
-        height: 20px;
-        flex-shrink: 0;
     }
 
-    /* Список лобби */
+    .filterOption.game {
+        align-items: center;
+    }
+
+    .gameIcon {
+        width: 26px;
+        height: 26px;
+        padding: 4px;
+    }
+
     .playersHeader {
         flex-wrap: wrap;
+        align-items: stretch;
     }
-    #createLobbyBtn {
+
+    .matchCreateBtn {
         min-height: 44px;
     }
+
     .playerCard {
         flex-wrap: wrap;
-        align-items: flex-start;
-        gap: 10px;
+        align-items: stretch;
+        gap: 12px;
     }
+
     .playerLeft {
         flex: 1 1 100%;
-        min-width: 0;
     }
-    .playerNick {
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
+
     .playerActions {
         width: 100%;
     }
-    .playerActions .openChatBtn,
-    .playerActions .closeLobbyBtn {
-        flex: 1;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+
+    .playerActions .btn {
+        flex: 1 1 0;
         min-height: 44px;
-        text-align: center;
     }
 
-    /* Диалог: 16px в полях — анти-зум, крупные тап-таргеты */
+    /* Поля 16px — анти-зум на iOS */
     .matchForm {
-        padding: 18px 16px;
+        gap: 14px;
+        padding: 20px 18px;
     }
+
     .formField input,
     .formField textarea,
     .formField select {
         font-size: 16px;
     }
-    .dialogActions .buttonPrimary,
-    .dialogActions .buttonSecondary {
-        min-height: 44px;
+
+    .dialogActions .btn {
+        flex: 1 1 0;
     }
 }
 
 @media (max-width: 480px) {
-    #mainContent {
-        padding: 10px 12px 20px;
+    .matchPage {
+        padding-block: 16px 40px;
     }
-    #filters {
-        max-height: 40vh;
-        padding: 12px;
-    }
-    .filtersTitle {
-        font-size: 22px;
-        margin-bottom: 10px;
-    }
-    .filterGroupTitle {
-        font-size: 16px;
-    }
-    .filterOption {
+
+    .matchHero__lead {
         font-size: 15px;
     }
 
-    .playersTitle {
-        font-size: 22px;
+    .filtersPanel {
+        padding: 14px;
     }
+
+    .filterGroup {
+        column-gap: 8px;
+    }
+
+    .filterOption {
+        padding: 6px;
+        font-size: 13px;
+    }
+
+    .filterOption input[type="checkbox"] {
+        width: 17px;
+        height: 17px;
+    }
+
+    .gameIcon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .playersPanel {
+        padding: 14px;
+    }
+
     .playersHeader {
         flex-direction: column;
         align-items: stretch;
     }
-    #createLobbyBtn {
-        width: 100%;
-        min-height: 46px;
+
+    .playersTitle {
+        font-size: 20px;
     }
+
+    .matchCreateBtn {
+        width: 100%;
+    }
+
     .playerCard {
         padding: 12px;
     }
-    .playerMeta {
-        flex-wrap: wrap;
-        gap: 4px 10px;
-        font-size: 14px;
+
+    .playerAvatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
     }
+
+    .playerChip {
+        padding: 3px 8px;
+        font-size: 11px;
+    }
+
     .playerActions {
         flex-direction: column;
     }
 
-    /* Модальное окно создания анкеты */
+    .playerActions .btn {
+        width: 100%;
+    }
+
     .matchDialog {
         width: calc(100vw - 16px);
         max-height: calc(100vh - 16px);
         max-height: calc(100dvh - 16px);
     }
+
     .matchForm {
-        padding: 16px 14px;
+        padding: 18px 14px;
         gap: 12px;
     }
-    .dialogTitle {
-        font-size: 20px;
+
+    .formRow {
+        grid-template-columns: 1fr;
     }
-    .formField input,
-    .formField textarea,
-    .formField select {
-        font-size: 16px;
-        padding: 10px;
-    }
+
     .dialogActions {
-        flex-direction: column;
+        flex-direction: column-reverse;
         align-items: stretch;
     }
-    .dialogActions .buttonPrimary,
-    .dialogActions .buttonSecondary {
+
+    .dialogActions .btn {
         width: 100%;
-        min-height: 46px;
     }
 }

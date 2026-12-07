@@ -1,892 +1,1000 @@
-* {
-    font-family: Oswald;
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* ==========================================================================
+   Flock — страница профиля (html/accountPage.html)
+   Общие токены, сброс, типографика, кнопки, инпуты, карточки, хедер, футер
+   и .adSlot живут в css/base.css. Здесь только секции этой страницы.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Каркас страницы
+   -------------------------------------------------------------------------- */
+.accountPage {
+    padding-block: 32px 72px;
 }
-[hidden] {
-    display: none !important;
+
+.accountPage__head {
+    margin-bottom: 24px;
 }
-::-webkit-scrollbar {
-    width: 0px;
+
+.accountPage__title {
+    margin-top: 12px;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
 }
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+
+.accountPage__lead {
+    max-width: 680px;
+    margin-top: 14px;
+    color: var(--color-text-muted);
+    font-size: clamp(15px, 1.5vw, 17px);
+    line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   2. Карточка игрока
+   -------------------------------------------------------------------------- */
+.accountHero {
     position: relative;
-    padding: 15px 5%;
-    background-color: #191919;
-    font-family: Arial, sans-serif;
+    overflow: hidden;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
 }
-.left-section {
-    display: flex;
-    gap: 20px;
+
+.accountHero__banner {
+    position: relative;
+    height: clamp(120px, 16vw, 168px);
+    background-color: var(--color-surface-2);
+    background-image:
+        radial-gradient(120% 160% at 10% 0%, rgba(46, 197, 109, 0.34), transparent 58%),
+        linear-gradient(115deg, rgba(46, 197, 109, 0.18), transparent 46%),
+        linear-gradient(180deg, var(--color-surface-3), var(--color-surface-1));
+    border-bottom: 1px solid var(--color-border);
 }
-.center-section {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+
+.accountHero__banner::after {
+    content: "";
     position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-}
-.right-section {
-    display: flex;
-    gap: 20px;
-}
-.logo {
-    height: 40px;
-    width: auto;
-    border-radius: 5px;
-}
-.mobileNav {
-    display: contents;
-}
-.navToggle {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    width: 44px;
-    height: 44px;
-    padding: 10px;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-}
-.navToggle span {
-    display: block;
-    width: 22px;
-    height: 2px;
-    border-radius: 2px;
-    background-color: #2EC56D;
-    transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.navOpen .navToggle span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-}
-.navOpen .navToggle span:nth-child(2) {
-    opacity: 0;
-}
-.navOpen .navToggle span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
-}
-a {
-    text-decoration: none;
-    color: #2EC56D;
-    font-weight: 500;
-    transition: color 0.3s;
-    white-space: nowrap;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 90%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 90%);
+    pointer-events: none;
 }
 
-body {
-    background-color: #101010;
-}
-html, body {
-    height: 100%;
-}
-#mainContent {
-    min-height: calc(100vh - 150px - 60px);
-}
-#accountTitle {
-    color: #2EC56D;
-    text-align: center;
-    font-size: 48px;
-    margin-top: 10px;
-    margin-bottom: 8px;
-}
-
-.accountLayout {
+.accountHero__body {
     display: grid;
-    grid-template-columns: 1fr 1fr 300px;
-    grid-template-rows: auto auto;
-    column-gap: 24px;
-    row-gap: 0px;
-    padding: 12px 2% 20px;
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: 26px;
     align-items: start;
-    grid-auto-flow: row;
+    padding: 0 28px 28px;
 }
 
-/* Блок базовой информации */
-.accountInfo {
-    display: flex;
-    gap: 20px;
-    background: #1A1A1A;
-    padding: 20px;
-    border-radius: 12px;
-    grid-column: 1;
-    grid-row: 1;
-}
 .accountAvatarColumn {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    flex: 0 0 auto;
-    width: 120px;
-    margin-right: 150px;
+    gap: 12px;
+    width: 168px;
+    margin-top: -72px;
 }
+
+.accountAvatarRing {
+    width: 150px;
+    height: 150px;
+    margin-inline: auto;
+    padding: 5px;
+    border-radius: 50%;
+    background: conic-gradient(
+        from 140deg,
+        var(--color-accent),
+        rgba(46, 197, 109, 0.18),
+        var(--color-accent)
+    );
+    box-shadow:
+        0 0 0 1px rgba(46, 197, 109, 0.35),
+        0 18px 36px rgba(0, 0, 0, 0.48);
+}
+
 .accountAvatar {
-    width: 120px;
-    height: 120px;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-surface-3);
+    border: 3px solid var(--color-surface-1);
+    border-radius: 50%;
     object-fit: cover;
-    background: #121212;
 }
+
 .avatarEditButton {
     width: 100%;
-    padding: 6px 10px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: #2EC56D;
-    color: #101010;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    appearance: none;
-    transition: background 0.2s, color 0.2s;
+    min-height: 40px;
+    padding-inline: 12px;
+    font-size: 13px;
 }
-.avatarEditButton:hover,
-.avatarEditButton:focus-visible {
-    background: #25A85B;
-    outline: none;
-}
-.avatarEditButton:disabled {
-    opacity: 0.6;
-    cursor: default;
-}
+
 .accountText {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 6px;
     min-width: 0;
+    padding-top: 22px;
 }
-.accountNickname { color: #2EC56D; font-size: 24px; overflow-wrap: anywhere; }
-.accountUsername { color: #C9C9C9; font-size: 14px; }
-.accountEmail { color: #8DEEB5; overflow-wrap: anywhere; }
-.accountBio { color: #EAEAEA; font-size: 15px; line-height: 1.35; max-width: 440px; overflow-wrap: anywhere; }
-.accountDecency { color: #8DEEB5; display: flex; align-items: center; gap: 8px; }
-.decencyEmoji { width: 22px; height: 22px; }
-.profileEditButton {
-    align-self: stretch;
+
+.accountNickname {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.accountUsername {
+    margin-top: 7px;
+    color: var(--color-text-muted);
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.accountUsername:empty {
+    display: none;
+}
+
+.accountMetaRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.accountMetaChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     max-width: 100%;
-    margin-top: 6px;
-    padding: 6px 10px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: #2EC56D;
-    color: #101010;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    text-align: center;
-    cursor: pointer;
-    appearance: none;
-    transition: background 0.2s, color 0.2s;
+    padding: 6px 12px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
 }
-.profileEditButton:hover,
-.profileEditButton:focus-visible {
-    background: #25A85B;
-    outline: none;
+
+.accountMetaChip__label {
+    color: var(--color-text-muted);
+    opacity: 0.7;
 }
-.profileEditButton:disabled {
-    opacity: 0.5;
+
+.accountEmail {
+    color: var(--color-text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.accountBio {
+    max-width: 640px;
+    margin-top: 14px;
+    color: var(--color-text);
+    font-size: 15px;
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.accountStats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.accountDecency {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    color: var(--color-accent);
+    font-size: 13px;
+    font-weight: 700;
+    background-color: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-pill);
+}
+
+.accountDecency__text {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.accountDecency strong {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--color-accent);
+}
+
+.decencyEmoji {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+}
+
+.profileEditButton {
+    margin-top: 18px;
+}
+
+.accountPage .btn:disabled,
+.accountPage .btn[disabled] {
+    opacity: 0.55;
+    box-shadow: none;
+    transform: none;
     cursor: default;
 }
 
-/* Блок синхронизации */
-.syncInfo {
-    background: #1A1A1A;
-    padding: 20px;
-    border-radius: 12px;
+/* --------------------------------------------------------------------------
+   3. Рекламные слоты
+   -------------------------------------------------------------------------- */
+.accountAds {
+    margin: 24px 0;
+}
+
+.accountSidebar .adSlot {
+    flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   4. Сетка страницы
+   -------------------------------------------------------------------------- */
+.accountLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+.accountMain {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.accountSidebar {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
     display: flex;
     flex-direction: column;
     gap: 16px;
-    grid-column: 2;
-    grid-row: 1;
-}
-.syncRow {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    width: 100%;
-    background: #121212;
-    padding: 12px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    appearance: none;
-    transition: border-color 0.2s, background 0.2s;
-}
-.syncRow:hover,
-.syncRow:focus-visible {
-    background: #161616;
-    border-color: #2EC56D;
-    outline: none;
-}
-.storeText {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-self: start;
     min-width: 0;
 }
-.storeLogo { width: 28px; height: 28px; }
-.storeName { color: #EAEAEA; font-weight: 600; }
-.storeStatus { color: #8DEEB5; overflow-wrap: anywhere; }
-.storeStatus.notSynced { color: #D9D9D9; }
-.storeStatus.synced { color: #2EC56D; }
-.syncAction {
-    margin-left: auto;
-    padding: 4px 10px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: #2EC56D;
-    color: #101010;
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background 0.2s;
+
+/* --------------------------------------------------------------------------
+   5. Панели
+   -------------------------------------------------------------------------- */
+.accountPanel {
+    padding: 22px;
 }
-.syncAction:hover,
-.syncAction:focus-visible {
-    background: #25A85B;
+
+.accountPanel__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.accountPanel__title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.accountPanel__lead {
+    max-width: 560px;
+    margin-top: 6px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   6. Привязки Steam / Epic
+   -------------------------------------------------------------------------- */
+.syncList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.syncRow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 16px;
+    color: var(--color-text);
+    text-align: left;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition:
+        background-color var(--transition),
+        border-color var(--transition),
+        box-shadow var(--transition);
+}
+
+.syncRow:hover,
+.syncRow:focus-visible {
+    background-color: var(--color-surface-3);
+    border-color: var(--color-accent-border);
+    box-shadow: var(--shadow-sm);
     outline: none;
 }
 
-/* Друзья справа */
-#accountFriendsList {
-    background: #1A1A1A;
-    padding: 10px 12px;
-    border-radius: 12px;
-    max-height: calc(100vh - 200px);
-    overflow-y: auto;
-    grid-column: 3;
-    grid-row: 1 / span 2; /* тянем список на две строки грида */
-    align-self: start;
-}
-#accountFriendsList::-webkit-scrollbar {
-    background-color: #1A1A1A;
-    width: 5px;
-}
-#accountFriendsList::-webkit-scrollbar-thumb {
-    border-radius: 3px;
-    background-color: #2EC56D;
-    max-height: 5px;
-    width: 5px;
-}   
-
-
-.friendsTitle { color: #2EC56D; margin-bottom: 10px; text-align: center; }
-.friendsList { display: flex; flex-direction: column; }
-.friendsEmpty { color: #D9D9D9; text-align: center; padding: 12px 4px; font-size: 15px; }
-.friendItem { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid #2A2A2A; min-width: 0; }
-.friendAvatar { width: 32px; height: 32px; object-fit: cover; flex: 0 0 auto; }
-.friendName { color: #EAEAEA; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Секция игр */
-.gamesSection {
-    grid-column: 1 / 3; /* под базовой инфой и синком */
-    grid-row: 2;
-    background: #1A1A1A;
-    padding: 8px 20px 16px;
+.storeLogoWrap {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
     border-radius: 12px;
 }
-.gamesTitle { color: #2EC56D; margin: 0 0 8px 0; }
-.gamesHeader {
+
+.storeLogo {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.storeText {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
 }
-.gamesHint { color: #D9D9D9; font-size: 14px; }
-.gamesEmpty { color: #B3B3B3; padding: 8px 0; }
+
+.storeName {
+    color: var(--color-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.storeStatus {
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.storeStatus.notSynced {
+    color: var(--color-text-muted);
+}
+
+.storeStatus.synced {
+    color: var(--color-accent);
+}
+
+.syncAction {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    color: var(--color-accent);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    background-color: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-pill);
+    transition:
+        background-color var(--transition),
+        border-color var(--transition),
+        color var(--transition);
+}
+
+.syncRow:hover .syncAction,
+.syncRow:focus-visible .syncAction {
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+    border-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   7. Игры
+   -------------------------------------------------------------------------- */
+.gamesHeader {
+    align-items: flex-end;
+}
+
+.gamesHint {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    color: var(--color-text);
+    font-size: 13px;
+    line-height: 1.5;
+    background-color: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-sm);
+}
+
 .gamesGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 12px;
 }
+
 .gameItem {
     display: flex;
     align-items: center;
     gap: 12px;
     width: 100%;
-    background: #121212;
-    padding: 10px 12px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    color: inherit;
-    font: inherit;
+    min-width: 0;
+    padding: 12px;
+    color: var(--color-text);
     text-align: left;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     cursor: pointer;
-    appearance: none;
-    transition: border-color 0.2s, filter 0.2s, opacity 0.2s;
+    transition:
+        background-color var(--transition),
+        border-color var(--transition),
+        filter var(--transition),
+        opacity var(--transition),
+        box-shadow var(--transition);
 }
+
 .gameItem:hover,
 .gameItem:focus-visible {
-    border-color: #2EC56D;
+    background-color: var(--color-surface-3);
+    border-color: var(--color-accent-border);
+    box-shadow: var(--shadow-sm);
     outline: none;
 }
-.gameItem.disabled {
-    filter: grayscale(1) brightness(0.8);
-    opacity: 0.9;
+
+.gameItem:not(.disabled) {
+    border-color: var(--color-accent-border);
+    box-shadow: inset 0 0 0 1px rgba(46, 197, 109, 0.08);
 }
+
+.gameItem.disabled {
+    filter: grayscale(0.9);
+    opacity: 0.65;
+}
+
 .gameItem.disabled:hover,
 .gameItem.disabled:focus-visible {
-    filter: grayscale(0.35) brightness(0.95);
+    filter: grayscale(0.2);
     opacity: 1;
+    border-color: var(--color-border-strong);
 }
-.gameText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.gameLogo { width: 28px; height: 28px; object-fit: contain; flex: 0 0 auto; }
-.gameLogoPlaceholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+
+.gameLogoWrap {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+}
+
+.gameLogo {
     width: 28px;
     height: 28px;
-    flex: 0 0 auto;
-    border-radius: 6px;
-    background: #191919;
-    color: #2EC56D;
-    font-weight: 600;
+    object-fit: contain;
 }
-.gameName { color: #EAEAEA; overflow-wrap: anywhere; }
+
+.gameLogoPlaceholder {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    color: var(--color-accent);
+    font-size: 14px;
+    font-weight: 800;
+    background-color: var(--color-accent-soft);
+    border-radius: 8px;
+}
+
+.gameText {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.gameName {
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
 .gameMeta {
-    color: #8DEEB5;
-    font-size: 13px;
+    color: var(--color-accent);
+    font-size: 12px;
+    font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
-#footerContent {
-    background-color: black;
-    width: 100%;
-    height: 150px;
-    color: white;
-    padding-top: 20px;
-    padding-left: 20px;
-    margin-top: 20px;
-}
-.centerSectionFooter {
-    text-align: center;
-}
-.contactsFooter {
-    align-items: center;
-}
-.contacts {
-    display: inline;
-    text-align: center;  
+
+.gamesEmpty {
+    padding: 12px 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
 }
 
-/* Диалоги профиля, привязок и игр */
+/* --------------------------------------------------------------------------
+   8. Сайдбар друзей
+   -------------------------------------------------------------------------- */
+.accountFriends {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: calc(100vh - var(--header-h) - 320px);
+    overflow: hidden;
+}
+
+.accountFriends__head {
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.accountFriends__link {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.friendsTitle {
+    font-size: 18px;
+}
+
+.friendsEmpty {
+    padding: 8px 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.friendsList {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.friendItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 8px;
+    border-radius: 10px;
+    transition: background-color var(--transition);
+}
+
+.friendItem:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.friendAvatar {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    background-color: var(--color-surface-3);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.friendName {
+    min-width: 0;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   9. Диалоги
+   -------------------------------------------------------------------------- */
 .accountDialog {
-    width: min(440px, calc(100vw - 32px));
+    width: min(520px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
     margin: auto;
     padding: 0;
-    border: 1px solid #2A2A2A;
-    border-radius: 12px;
-    background: #1A1A1A;
-    color: #EAEAEA;
+    color: var(--color-text);
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
     overflow-y: auto;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     outline: none;
 }
+
 .accountDialog::backdrop {
-    background: rgba(0, 0, 0, 0.65);
+    background-color: rgba(8, 10, 14, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
+
 .accountForm {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 20px;
+    gap: 16px;
+    padding: 24px;
 }
-.dialogTitle {
-    color: #2EC56D;
-    font-size: 22px;
-    font-weight: 500;
-}
-.formField {
+
+.dialogHead {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
+
+.dialogTitle {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.dialogHint {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.formRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.formField {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
 .formLabel {
-    color: #8DEEB5;
-    font-size: 14px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
 }
-.formField input,
-.formField textarea,
-.formField select {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #2A2A2A;
-    border-radius: 8px;
-    background: #121212;
-    color: #EAEAEA;
-    font-family: inherit;
-    font-size: 15px;
-    resize: vertical;
-    appearance: none;
-}
-.formField input:focus,
-.formField textarea:focus,
-.formField select:focus {
-    border-color: #2EC56D;
-    outline: none;
-}
-.formField input::placeholder,
-.formField textarea::placeholder {
-    color: #5A5A5A;
-}
+
 .formMessage {
-    color: #FFB4B4;
-    font-size: 14px;
+    padding: 10px 12px;
+    color: var(--color-danger);
+    font-size: 13px;
+    line-height: 1.5;
+    background-color: rgba(255, 107, 107, 0.08);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    border-radius: var(--radius-sm);
 }
+
 .dialogActions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
     justify-content: flex-end;
+    gap: 10px;
     margin-top: 4px;
 }
-.buttonPrimary,
-.buttonSecondary,
-.buttonDanger {
-    padding: 8px 16px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 15px;
-    cursor: pointer;
-    appearance: none;
-    transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-.buttonPrimary {
-    background: #2EC56D;
-    color: #101010;
-}
-.buttonPrimary:hover,
-.buttonPrimary:focus-visible {
-    background: #25A85B;
-    outline: none;
-}
-.buttonSecondary {
-    background: transparent;
-    border-color: #2A2A2A;
-    color: #EAEAEA;
-}
-.buttonSecondary:hover,
-.buttonSecondary:focus-visible {
-    border-color: #8DEEB5;
-    color: #8DEEB5;
-    outline: none;
-}
-.buttonDanger {
+
+.dialogActions .buttonDanger {
     margin-right: auto;
-    background: transparent;
-    border-color: #A33;
-    color: #FFB4B4;
 }
+
+.buttonDanger {
+    color: var(--color-danger);
+    border-color: rgba(255, 107, 107, 0.35);
+}
+
 .buttonDanger:hover,
 .buttonDanger:focus-visible {
-    background: #3A1414;
-    outline: none;
+    color: var(--color-danger);
+    background-color: rgba(255, 107, 107, 0.1);
+    border-color: var(--color-danger);
 }
-.buttonPrimary:disabled,
-.buttonSecondary:disabled,
-.buttonDanger:disabled {
-    opacity: 0.5;
+
+.accountDialog .btn:disabled,
+.accountDialog .btn[disabled] {
+    opacity: 0.55;
+    box-shadow: none;
+    transform: none;
     cursor: default;
 }
+
 .gameDialogHeader {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
+    padding: 12px;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
 }
+
+.gameDialogLogoWrap {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.gameDialogLogoWrap .gameLogo {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.gameDialogLogoWrap .gameLogoPlaceholder {
+    width: 30px;
+    height: 30px;
+}
+
 .gameDialogName {
-    color: #EAEAEA;
+    min-width: 0;
+    color: var(--color-text);
     font-size: 16px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
-/* --- Мобильная адаптация: шапка и футер (Этап 1) --- */
+/* --------------------------------------------------------------------------
+   10. Адаптив: 1024 / 768 / 480
+   -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
-    header {
-        padding: 12px 3%;
-    }
-    .left-section,
-    .right-section {
-        gap: 14px;
-    }
-    .logo {
-        height: 36px;
-    }
-    header a {
-        font-size: 15px;
-    }
-}
-
-@media (max-width: 768px) {
-    header {
-        justify-content: space-between;
-        padding: 10px 16px;
-        z-index: 20;
-    }
-    .center-section {
-        position: static;
-        transform: none;
-        gap: 10px;
-    }
-    .center-section .logo {
-        height: 32px;
-    }
-    .center-section a {
-        font-size: 20px;
-    }
-    .navToggle {
-        display: flex;
-    }
-    .mobileNav {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        display: flex;
-        flex-direction: column;
-        max-height: calc(100vh - 60px);
-        overflow-y: auto;
-        background-color: #191919;
-        border-top: 1px solid #2C2C2C;
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(-6px);
-        pointer-events: none;
-        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-        z-index: 30;
-    }
-    .navOpen .mobileNav {
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-        pointer-events: auto;
-    }
-    .right-section,
-    .left-section {
-        flex-direction: column;
-        gap: 0;
-    }
-    .mobileNav a {
-        display: block;
-        padding: 14px 20px;
-        font-size: 18px;
-    }
-    .mobileNav .left-section {
-        border-top: 1px solid #2C2C2C;
+    .accountPage {
+        padding-block: 24px 56px;
     }
 
-    #footerContent {
-        height: auto;
-        min-height: 150px;
-        padding: 24px 16px 28px;
-    }
-    .centerSectionFooter {
-        font-size: 15px;
-        line-height: 1.5;
-        max-width: 520px;
-        margin: 0 auto;
-    }
-    .contactsFooter {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 24px;
-        margin-top: 16px;
-    }
-    .contacts {
-        display: block;
-    }
-    .contacts a {
-        display: inline-block;
-        padding: 8px 12px;
-    }
-}
-
-@media (max-width: 480px) {
-    header {
-        padding: 8px 12px;
-    }
-    .center-section .logo {
-        height: 30px;
-    }
-    .center-section a {
-        font-size: 18px;
-    }
-    .mobileNav a {
-        padding: 12px 16px;
-        font-size: 16px;
-    }
-
-    #footerContent {
-        padding: 20px 12px;
-    }
-    .centerSectionFooter {
-        font-size: 14px;
-    }
-    .contactsFooter {
-        gap: 16px;
-    }
-}
-
-/* --- Этап 2: адаптация страницы профиля --- */
-@media (max-width: 1024px) {
-    #accountTitle {
-        font-size: 40px;
-        padding: 0 16px;
-    }
-    .accountLayout {
-        grid-template-columns: 1fr 1fr;
-        column-gap: 16px;
-        row-gap: 16px;
-        padding: 12px 16px 24px;
-    }
-    .accountInfo {
-        grid-column: 1 / -1;
-        grid-row: auto;
-    }
-    .accountAvatarColumn {
-        width: 104px;
-        margin-right: 0;
-    }
-    .accountAvatar {
-        width: 104px;
-        height: 104px;
-    }
-    .syncInfo {
-        grid-column: 1;
-        grid-row: auto;
-    }
-    #accountFriendsList {
-        grid-column: 2;
-        grid-row: auto;
-        max-height: none;
-    }
-    .gamesSection {
-        grid-column: 1 / -1;
-        grid-row: auto;
-    }
-    .gamesGrid {
-        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    }
-}
-
-@media (max-width: 768px) {
-    #accountTitle {
-        font-size: 32px;
-        margin: 8px 0 4px;
-    }
     .accountLayout {
         grid-template-columns: 1fr;
-        column-gap: 0;
-        row-gap: 16px;
-        padding: 8px 16px 24px;
-    }
-    .accountInfo,
-    .syncInfo,
-    #accountFriendsList,
-    .gamesSection {
-        grid-column: 1 / -1;
-        grid-row: auto;
-    }
-    .accountInfo {
-        gap: 16px;
-        padding: 16px;
-        align-items: flex-start;
-    }
-    .accountAvatarColumn {
-        width: 96px;
-        margin-right: 0;
-    }
-    .accountAvatar {
-        width: 96px;
-        height: 96px;
-    }
-    .accountNickname {
-        font-size: 22px;
-    }
-    .accountBio {
-        max-width: 100%;
-    }
-    .accountEmail {
-        font-size: 15px;
+        gap: 20px;
     }
 
-    #accountFriendsList {
+    .accountSidebar {
+        position: static;
         max-height: none;
-        overflow-y: visible;
-        padding: 14px;
-    }
-    .friendItem {
-        padding: 10px 4px;
     }
 
-    .syncInfo {
-        padding: 16px;
-        gap: 12px;
+    .accountFriends {
+        max-height: none;
+        overflow: visible;
     }
-    .gamesSection {
-        padding: 14px 16px 16px;
+
+    .friendsList {
+        overflow: visible;
     }
+
+    .gamesGrid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .accountPage {
+        padding-block: 20px 48px;
+    }
+
+    .accountPage__title {
+        font-size: clamp(24px, 6vw, 32px);
+    }
+
+    .accountHero__body {
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 18px;
+        padding: 0 18px 22px;
+    }
+
+    .accountAvatarColumn {
+        width: 120px;
+        margin-top: -56px;
+    }
+
+    .accountAvatarRing {
+        width: 112px;
+        height: 112px;
+    }
+
+    .avatarEditButton {
+        min-height: 38px;
+        font-size: 12px;
+    }
+
+    .accountText {
+        padding-top: 16px;
+    }
+
+    .accountNickname {
+        font-size: 24px;
+    }
+
+    .accountBio {
+        font-size: 14px;
+    }
+
+    .accountPanel {
+        padding: 18px;
+    }
+
     .gamesGrid {
         grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
         gap: 10px;
     }
 
-    /* Диалоги: 16px в полях — анти-зум, крупные тап-таргеты */
     .accountForm {
-        padding: 18px 16px;
+        gap: 14px;
+        padding: 20px 18px;
     }
+
     .formField input,
     .formField textarea,
     .formField select {
         font-size: 16px;
-    }
-    .dialogActions .buttonPrimary,
-    .dialogActions .buttonSecondary,
-    .dialogActions .buttonDanger {
-        min-height: 44px;
     }
 }
 
 @media (max-width: 480px) {
-    #accountTitle {
-        font-size: 26px;
-    }
-    .accountLayout {
-        padding: 8px 10px 20px;
-        row-gap: 12px;
+    .accountPage {
+        padding-block: 16px 40px;
     }
 
-    /* Шапка профиля в одну колонку */
-    .accountInfo {
-        flex-direction: column;
-        align-items: center;
+    .accountHero__body {
+        grid-template-columns: 1fr;
         gap: 14px;
-        padding: 16px 14px;
+        padding: 0 16px 18px;
     }
+
     .accountAvatarColumn {
         width: 100%;
-        max-width: 220px;
+        max-width: 200px;
+        margin: -56px auto 0;
         align-items: center;
     }
-    .accountAvatar {
-        width: 88px;
-        height: 88px;
-    }
-    .accountText {
-        width: 100%;
-        gap: 4px;
-    }
-    .accountNickname {
-        font-size: 20px;
-        text-align: center;
-    }
-    .accountUsername,
-    .accountEmail {
-        font-size: 14px;
-    }
-    .accountDecency {
-        font-size: 14px;
+
+    .accountAvatarRing {
+        width: 104px;
+        height: 104px;
     }
 
-    /* Привязки: разрешаем перенос, чтобы кнопка не давила статус */
-    .syncInfo {
-        padding: 12px;
-        gap: 10px;
+    .accountText {
+        width: 100%;
+        padding-top: 0;
     }
+
+    .accountNickname {
+        font-size: 22px;
+        text-align: center;
+    }
+
+    .accountUsername {
+        text-align: center;
+    }
+
+    .accountMetaRow {
+        justify-content: center;
+    }
+
+    .accountStats {
+        width: 100%;
+    }
+
+    .accountDecency {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .profileEditButton {
+        width: 100%;
+    }
+
+    .accountMetaChip {
+        max-width: 100%;
+    }
+
+    .accountPanel {
+        padding: 16px;
+    }
+
     .syncRow {
         flex-wrap: wrap;
-        row-gap: 8px;
-        padding: 10px;
+        row-gap: 10px;
+        padding: 12px;
     }
+
+    .storeLogoWrap {
+        width: 42px;
+        height: 42px;
+    }
+
     .storeLogo {
         width: 24px;
         height: 24px;
     }
-    .storeName {
-        font-size: 15px;
-    }
-    .storeStatus {
-        font-size: 13px;
-    }
+
     .syncAction {
-        font-size: 13px;
-        padding: 5px 8px;
+        margin-left: auto;
     }
 
-    #accountFriendsList {
-        padding: 12px;
-    }
-    .friendsTitle {
-        font-size: 18px;
-    }
-    .friendAvatar {
-        width: 28px;
-        height: 28px;
-    }
-
-    .gamesSection {
-        padding: 12px;
-    }
-    .gamesTitle {
-        font-size: 18px;
-    }
     .gamesGrid {
         grid-template-columns: 1fr;
         gap: 8px;
     }
-    .gameItem {
-        padding: 10px;
+
+    .accountFriends {
+        padding: 16px;
     }
 
-    /* Модальные окна */
     .accountDialog {
-        width: calc(100vw - 20px);
-        max-height: calc(100vh - 20px);
-        max-height: calc(100dvh - 20px);
+        width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
     }
+
     .accountForm {
-        padding: 16px 14px;
         gap: 12px;
+        padding: 18px 14px;
     }
+
     .dialogTitle {
         font-size: 19px;
     }
+
+    .formRow {
+        grid-template-columns: 1fr;
+    }
+
     .formField input,
     .formField textarea,
     .formField select {
-        font-size: 16px;
         padding: 10px;
+        font-size: 16px;
     }
+
     .dialogActions {
         flex-direction: column;
         align-items: stretch;
     }
-    .dialogActions .buttonPrimary,
-    .dialogActions .buttonSecondary,
-    .dialogActions .buttonDanger {
+
+    .dialogActions .btn {
         width: 100%;
     }
-    .buttonDanger {
+
+    .dialogActions .buttonDanger {
         margin-right: 0;
     }
+
     .gameDialogHeader {
         flex-wrap: wrap;
     }
