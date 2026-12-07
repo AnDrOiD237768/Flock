@@ -386,7 +386,8 @@ function addMessageToState(message, peerId) {
     return true;
 }
 
-function resolveMessageText(message) {
+async function resolveMessageText(message) {
+    // Легаси-сообщения или E2E выключен — возвращаем текст как есть.
     if (!state.e2eReady || message.enc_version !== 1) {
         return message.body;
     }
@@ -394,13 +395,20 @@ function resolveMessageText(message) {
     const peerId = message.peerId ?? state.activePeerId;
     if (!peerId) return '[зашифровано]';
 
-    const decrypted = state.e2e.decryptFor(message.conversation_id, peerId, message);
-    if (!decrypted) return '[не удалось расшифровать]';
-
-    return decrypted;
+    try {
+        const decrypted = await state.e2e.decryptFor(
+            message.conversation_id,
+            peerId,
+            message,
+        );
+        if (!decrypted) return '[не удалось расшифровать]';
+        return decrypted;
+    } catch {
+        return '[не удалось расшифровать]';
+    }
 }
 
-function buildMessageNode(message) {
+async function buildMessageNode(message) {
     const node = elements.messageTemplate.content.firstElementChild.cloneNode(true);
     const isOwn = message.sender_id === state.user?.id;
 
@@ -417,7 +425,7 @@ function buildMessageNode(message) {
     const ticksEl = node.querySelector('.message__ticks');
     const replyBtn = node.querySelector('.message__reply');
 
-    let displayText = resolveMessageText(message);
+    let displayText = await resolveMessageText(message);
     let isLocked = false;
 
     if (message.enc_version === 1 && !state.e2eReady) {
@@ -490,7 +498,7 @@ function scrollToBottom() {
     elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
 }
 
-function renderFeed() {
+async function renderFeed() {
     if (!elements.chatMessages || !elements.messageTemplate) return;
 
     for (const node of elements.chatMessages.querySelectorAll('.message')) {
@@ -499,17 +507,17 @@ function renderFeed() {
 
     const messages = [...state.messagesById.values()].sort(compareMessages);
     for (const message of messages) {
-        elements.chatMessages.append(buildMessageNode(message));
+        elements.chatMessages.append(await buildMessageNode(message));
     }
 
     updateMessagesEmpty();
     scrollToBottom();
 }
 
-function appendMessageNode(message) {
+async function appendMessageNode(message) {
     if (!elements.chatMessages || !elements.messageTemplate) return;
 
-    elements.chatMessages.append(buildMessageNode(message));
+    elements.chatMessages.append(await buildMessageNode(message));
     updateMessagesEmpty();
     scrollToBottom();
 }
@@ -597,7 +605,7 @@ function startRealtime(conversationId) {
                 if (!message?.id) return;
 
                 if (addMessageToState(message, state.activePeerId)) {
-                    appendMessageNode(message);
+                    await appendMessageNode(message);
                 }
 
                 updateDialogPreview(conversationId, message);
@@ -714,7 +722,7 @@ async function selectConversation(conversationId) {
     state.messageStatus.clear();
     state.lastReadAt.delete(conversationId);
     clearReplyTarget();
-    renderFeed();
+    await renderFeed();
     highlightDialog(conversationId);
     updateUrl(conversationId);
     setComposerEnabled(true);
@@ -752,7 +760,7 @@ async function selectConversation(conversationId) {
             addMessageToState(message, state.activePeerId);
         }
 
-        renderFeed();
+        await renderFeed();
         markRead(conversationId);
     } catch (error) {
         if (token !== state.loadToken) return;
@@ -851,7 +859,7 @@ async function handleSend(event) {
         state.messageStatus.set(data.id, 'sent');
 
         if (addMessageToState(inserted, state.activePeerId)) {
-            appendMessageNode(inserted);
+            await appendMessageNode(inserted);
         }
 
         updateDialogPreview(data.conversation_id, inserted);
