@@ -10,6 +10,24 @@ function notConfiguredError() {
     return new Error('Supabase не настроен. Заполните js/config.js.');
 }
 
+// Возвращает абсолютный URL страницы входа относительно текущей страницы.
+// Так редирект после подтверждения email сохраняет подпапку GitHub Pages
+// (/Flock/html/loginPage.html) и работает локально.
+// Без window (не-браузерное окружение) возвращает undefined, и Supabase
+// использует Site URL из настроек проекта.
+function getEmailRedirectTo() {
+    if (typeof window === 'undefined' || !window.location?.href) {
+        return undefined;
+    }
+
+    try {
+        return new URL('./loginPage.html', window.location.href).href;
+    } catch (error) {
+        console.warn('[auth] Не удалось определить emailRedirectTo:', error);
+        return undefined;
+    }
+}
+
 export function normalizeUsername(value) {
     return String(value ?? '').trim();
 }
@@ -184,11 +202,14 @@ export async function signUp({ email, password, username, displayName } = {}) {
         metadata.display_name = cleanDisplayName.slice(0, 48);
     }
 
+    const emailRedirectTo = getEmailRedirectTo();
+
     return supabase.auth.signUp({
         email: String(email ?? '').trim(),
         password,
         options: {
             data: metadata,
+            ...(emailRedirectTo ? { emailRedirectTo } : {}),
         },
     });
 }
