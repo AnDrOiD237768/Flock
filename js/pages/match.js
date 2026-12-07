@@ -46,6 +46,30 @@ function formatDecency(value) {
     return String(Math.trunc(score)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
+/* Относительное время для шапки карточки: «только что», «5 мин назад» и т.д. */
+function formatRelativeTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+
+    const diffMs = Date.now() - date.getTime();
+    if (diffMs < 60000) return 'только что';
+
+    const minutes = Math.floor(diffMs / 60000);
+    if (minutes < 60) return `${minutes} мин назад`;
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} ч назад`;
+
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days} дн назад`;
+
+    return date.toLocaleDateString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    });
+}
+
 function setAvatar(img, url) {
     if (!img) return;
 
@@ -54,6 +78,27 @@ function setAvatar(img, url) {
     img.onerror = () => {
         img.onerror = null;
         img.src = DEFAULT_AVATAR;
+    };
+    img.src = source;
+}
+
+/* Логотип игры: без безопасного URL или при ошибке загрузки картинку скрываем,
+   бейдж остаётся с названием игры. */
+function setGameLogo(img, url) {
+    if (!img) return;
+
+    const source = isSafeImageUrl(url) ? String(url).trim() : '';
+
+    if (!source) {
+        img.hidden = true;
+        img.removeAttribute('src');
+        return;
+    }
+
+    img.hidden = false;
+    img.onerror = () => {
+        img.onerror = null;
+        img.hidden = true;
     };
     img.src = source;
 }
@@ -120,6 +165,29 @@ function readFilters() {
     return { gameIds, decencyRanges, languages };
 }
 
+/* Считает вступивших участников анкеты (без владельца). */
+async function loadMemberCounts(lobbyIds) {
+    const counts = new Map();
+    if (!lobbyIds.length) return counts;
+
+    const { data, error } = await supabase
+        .from('lobby_members')
+        .select('lobby_id')
+        .in('lobby_id', lobbyIds)
+        .eq('role', 'member');
+
+    if (error) {
+        console.error('[match] Не удалось посчитать участников:', error);
+        return counts;
+    }
+
+    for (const row of data ?? []) {
+        counts.set(row.lobby_id, (counts.get(row.lobby_id) ?? 0) + 1);
+    }
+
+    return counts;
+}
+
 async function loadLobbies() {
     if (!isSupabaseConfigured()) {
         toast('Supabase не настроен. Заполните js/config.js.', {
@@ -133,26 +201,22 @@ async function loadLobbies() {
     try {
         const filters = readFilters();
 
-        // Собираем id профилей, подходящих под фильтры порядочности и языка.
+        // Порядочность хранится в профиле владельца, поэтому по ней сначала
+        // собираем id подходящих профилей. Язык — свойство самой анкеты и
+        // фильтруется напрямую по lobbies.language.
+        const hasDecencyFilter = filters.decencyRanges.length > 0;
         let profileIds = null;
-        const hasProfileFilter = filters.decencyRanges.length > 0
-            || filters.languages.length > 0;
 
-        if (hasProfileFilter) {
-            let profileQuery = supabase.from('profiles').select('id');
+        if (hasDecencyFilter) {
+            const decencyFilter = filters.decencyRanges
+                .map((r) => `and(decency_score.gte.${r.min},decency_score.lte.${r.max})`)
+                .join(',');
 
-            if (filters.decencyRanges.length > 0) {
-                const decencyFilter = filters.decencyRanges
-                    .map((r) => `and(decency_score.gte.${r.min},decency_score.lte.${r.max})`)
-                    .join(',');
-                profileQuery = profileQuery.or(decencyFilter);
-            }
+            const { data: profiles, error: profilesError } = await supabase
+                .from('profiles')
+                .select('id')
+                .or(decencyFilter);
 
-            if (filters.languages.length > 0) {
-                profileQuery = profileQuery.in('language', filters.languages);
-            }
-
-            const { data: profiles, error: profilesError } = await profileQuery;
             if (profilesError) throw profilesError;
 
             profileIds = new Set((profiles ?? []).map((p) => p.id));
@@ -165,7 +229,7 @@ async function loadLobbies() {
         let lobbyQuery = supabase
             .from('lobbies')
             .select(
-                'id, owner_id, title, owner:profiles!lobbies_owner_id_fkey(username, display_name, avatar_url, language, decency_score), game:games(name, logo_url, slug), created_at',
+                'id, owner_id, title, description, language, slots_total, created_at, owner:profiles!lobbies_owner_id_fkey(username, display_name, avatar_url, decency_score), game:games(name, logo_url, slug)',
             )
             .eq('status', 'open')
             .order('created_at', { ascending: false });
@@ -174,14 +238,21 @@ async function loadLobbies() {
             lobbyQuery = lobbyQuery.in('game_id', filters.gameIds);
         }
 
-        if (hasProfileFilter) {
+        if (filters.languages.length > 0) {
+            lobbyQuery = lobbyQuery.in('language', filters.languages);
+        }
+
+        if (hasDecencyFilter) {
             lobbyQuery = lobbyQuery.in('owner_id', [...profileIds]);
         }
 
         const { data: lobbies, error } = await lobbyQuery;
         if (error) throw error;
 
-        renderLobbies(lobbies ?? []);
+        const list = lobbies ?? [];
+        const memberCounts = await loadMemberCounts(list.map((lobby) => lobby.id));
+
+        renderLobbies(list, memberCounts);
     } catch (error) {
         console.error('[match] Не удалось загрузить анкеты:', error);
         toast('Не удалось загрузить анкеты. Попробуйте ещё раз.', {
@@ -192,7 +263,7 @@ async function loadLobbies() {
     }
 }
 
-function renderLobbies(lobbies) {
+function renderLobbies(lobbies, memberCounts = new Map()) {
     if (!elements.playersList || !elements.playersEmpty || !elements.template) return;
 
     elements.playersList.textContent = '';
@@ -208,11 +279,81 @@ function renderLobbies(lobbies) {
 
     for (const lobby of lobbies) {
         const owner = (lobby && lobby.owner) || {};
+        const game = (lobby && lobby.game) || {};
         const isOwn = state.user && lobby.owner_id === state.user.id;
         const node = elements.template.content.firstElementChild.cloneNode(true);
 
         node.dataset.lobbyId = lobby.id;
         node.dataset.ownerId = lobby.owner_id;
+
+        const title = node.querySelector('.playerCard__title');
+        if (title) {
+            title.textContent = lobby.title || 'Анкета без названия';
+            title.id = `lobbyTitle-${lobby.id}`;
+            node.setAttribute('aria-labelledby', title.id);
+        }
+
+        const date = node.querySelector('.playerCard__date');
+        if (date) {
+            date.textContent = formatRelativeTime(lobby.created_at);
+
+            const createdAt = new Date(lobby.created_at);
+            if (!Number.isNaN(createdAt.getTime())) {
+                date.dateTime = createdAt.toISOString();
+            }
+        }
+
+        setGameLogo(node.querySelector('.playerGame__logo'), game.logo_url);
+
+        const gameName = node.querySelector('.playerGame__name');
+        if (gameName) {
+            gameName.textContent = game.name || 'Игра';
+        }
+
+        const description = node.querySelector('.playerCard__desc');
+        if (description) {
+            const text = typeof lobby.description === 'string' ? lobby.description.trim() : '';
+            description.textContent = text;
+            description.hidden = text === '';
+            description.title = text;
+        }
+
+        const nick = node.querySelector('.playerNick');
+        const nickText = owner.display_name || owner.username || 'Игрок';
+        if (nick) {
+            nick.textContent = nickText;
+        }
+
+        const lang = node.querySelector('.playerLang');
+        if (lang) {
+            lang.textContent = LANGUAGE_LABELS[lobby.language] || lobby.language || '—';
+        }
+
+        const totalSlots = Number(lobby.slots_total) > 0
+            ? Math.trunc(Number(lobby.slots_total))
+            : 5;
+        const filledSlots = 1 + (memberCounts.get(lobby.id) ?? 0);
+
+        const slots = node.querySelector('.playerSlots');
+        if (slots) {
+            slots.textContent = `${filledSlots} / ${totalSlots}`;
+        }
+
+        const slotsChip = node.querySelector('.playerChip--slots');
+        if (slotsChip) {
+            slotsChip.classList.toggle('playerChip--full', filledSlots >= totalSlots);
+        }
+
+        const avatar = node.querySelector('.playerAvatar');
+        setAvatar(avatar, owner.avatar_url);
+        if (avatar) {
+            avatar.alt = owner.username ? `Аватар ${owner.username}` : 'аватар';
+        }
+
+        const decency = node.querySelector('.playerDecency');
+        if (decency) {
+            decency.textContent = formatDecency(owner.decency_score);
+        }
 
         const closeBtn = node.querySelector('.closeLobbyBtn');
         const chatBtn = node.querySelector('.openChatBtn');
@@ -223,27 +364,7 @@ function renderLobbies(lobbies) {
         } else {
             closeBtn.hidden = true;
             chatBtn.hidden = false;
-        }
-
-        const avatar = node.querySelector('.playerAvatar');
-        setAvatar(avatar, owner.avatar_url);
-        if (avatar) {
-            avatar.alt = owner.username ? `Аватар ${owner.username}` : 'аватар';
-        }
-
-        const nick = node.querySelector('.playerNick');
-        if (nick) {
-            nick.textContent = owner.display_name || owner.username || 'Игрок';
-        }
-
-        const lang = node.querySelector('.playerLang');
-        if (lang) {
-            lang.textContent = LANGUAGE_LABELS[owner.language] || owner.language || '';
-        }
-
-        const decency = node.querySelector('.playerDecency');
-        if (decency) {
-            decency.textContent = formatDecency(owner.decency_score);
+            chatBtn.setAttribute('aria-label', `Открыть чат с ${nickText}`);
         }
 
         elements.playersList.append(node);

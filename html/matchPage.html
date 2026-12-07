@@ -107,20 +107,43 @@
                 </div>
 
                 <template id="playerCardTemplate">
-                    <div class="playerCard" data-lobby-id="" data-owner-id="">
-                        <div class="playerLeft">
-                            <img src="../img/206467454_10953798.png" class="playerAvatar" alt="avatar" width="52" height="52" loading="lazy">
-                            <div class="playerText">
-                                <div class="playerNick">NicknameOne</div>
-                                <div class="playerMeta">
-                                    <span class="playerChip">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                                            <circle cx="12" cy="12" r="9"/>
-                                            <path d="M3 12h18"/>
-                                            <path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>
-                                        </svg>
-                                        <span class="playerLang">Русский</span>
-                                    </span>
+                    <article class="playerCard" data-lobby-id="" data-owner-id="">
+                        <div class="playerCard__head">
+                            <span class="playerGame">
+                                <img src="../img/playerAvatar.svg" class="playerGame__logo" alt="" width="24" height="24" loading="lazy">
+                                <span class="playerGame__name">Игра</span>
+                            </span>
+                            <time class="playerCard__date"></time>
+                        </div>
+
+                        <h3 class="playerCard__title">Заголовок анкеты</h3>
+                        <p class="playerCard__desc">Описание анкеты</p>
+
+                        <div class="playerCard__meta">
+                            <span class="playerChip playerChip--lang">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M3 12h18"/>
+                                    <path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>
+                                </svg>
+                                <span class="playerLang">Русский</span>
+                            </span>
+                            <span class="playerChip playerChip--slots">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <path d="M16 19v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V19"/>
+                                    <circle cx="9" cy="7" r="3.5"/>
+                                    <path d="M17 4.7a3.5 3.5 0 0 1 0 6.6"/>
+                                    <path d="M22 19v-1.5a4 4 0 0 0-3-3.87"/>
+                                </svg>
+                                <span class="playerSlots">1 / 5</span>
+                            </span>
+                        </div>
+
+                        <div class="playerCard__foot">
+                            <div class="playerOwner">
+                                <img src="../img/playerAvatar.svg" class="playerAvatar" alt="" width="44" height="44" loading="lazy">
+                                <div class="playerOwner__text">
+                                    <span class="playerNick">Nickname</span>
                                     <span class="playerChip playerChip--decency">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                                             <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.8 4.1-1.4 7-5.4 7-9.8V6l-7-3Z"/>
@@ -130,12 +153,12 @@
                                     </span>
                                 </div>
                             </div>
+                            <div class="playerActions">
+                                <button type="button" class="btn btn--ghost closeLobbyBtn" hidden>Закрыть анкету</button>
+                                <a href="flockChat.html" class="btn btn--primary openChatBtn">Открыть чат</a>
+                            </div>
                         </div>
-                        <div class="playerActions">
-                            <button type="button" class="btn btn--ghost closeLobbyBtn" hidden>Закрыть анкету</button>
-                            <a href="flockChat.html" class="btn btn--primary openChatBtn">Открыть чат</a>
-                        </div>
-                    </div>
+                    </article>
                 </template>
             </div>
         </div>
