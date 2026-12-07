@@ -26,10 +26,13 @@ The site is hosted on **GitHub Pages** at <https://android237768.github.io/Flock
     - `account.js` — protected; profile editing, avatar upload/removal in the `avatars` Storage bucket, game selection, Steam/Epic linked accounts, friends sidebar.
     - `match.js` — public lobbies feed with live filters (game, decency range, language), member counts, lobby creation/closing, and “open chat” via the `get_or_create_direct_conversation` RPC; guests are sent to login.
     - `friends.js` — protected; username search, incoming/outgoing requests, accept/decline/cancel/remove, friends list, “write” opens a direct chat.
-    - `chat.js` — protected; dialog list, history, sending, Supabase Realtime on `messages`, read markers, mobile list ⇄ chat mode, and deep link `?conversation=<id>`.
+    - `chat.js` — protected; dialog list, history, sending, Supabase Realtime on `messages`, read markers, mobile list ⇄ chat mode, deep link `?conversation=<id>`, E2E-шифрование сообщений, маркеры «отправлено/прочитано» и ответы на сообщения.
+    - `js/lib/crypto.js` — WebCrypto helpers: ECDH P-256 идентичность, вывод ключа диалога через HKDF(SHA-256), шифрование/расшифровка AES-256-GCM с AAD, самопроверка.
+    - `js/lib/keyring.js` — IndexedDB-хранилище приватного ключа аккаунта, публикация публичного ключа в `public.profile_keys`, получение ключей собеседников, шифрование/расшифровка сообщений, сброс ключа.
 - `supabase/` — SQL applied manually in the Supabase Dashboard → SQL Editor, in order:
   - `0001_init.sql` — tables, indexes, triggers (`updated_at`, profile-on-signup, `responded_at`), RLS helper functions, strict RLS policies, avatars Storage bucket/policies, and the `get_or_create_direct_conversation(target_user_id)` RPC (security definer + advisory lock, avoids duplicate direct chats).
   - `0002_security_hardening.sql` — column-level `GRANT`/`REVOKE`, direct-chat two-member limit, avatar bucket size/MIME limits, disabled avatar bucket listing, and protection of `decency_score`, `verified_at`, `responded_at`, etc. Safe to re-run.
+  - `0004_e2e_receipts_replies.sql` — E2E-шифрование: таблица `profile_keys` (публичные ключи устройств), столбцы `messages.enc_version` (0 = легаси, 1 = E2E) и `messages.reply_to_id`, RPC `mark_conversation_read()`, realtime для `conversation_members`. Запускать после `0001` → `0002`.
   - `seed.sql` — reference data for `games`, including logo paths to `img/` (run after `0001_init.sql`; a full setup runs `0001` → `0002` → `seed`).
 - `PLAN.md` — the original implementation plan from before the JS/Supabase work. Its “current code” observations (static pages with no JS, duplicated header/footer) are outdated; use this AGENTS.md and the actual code as the source of truth, not PLAN.md.
 - `html/mainTemplate.html` + `css/templateStyle.css` are outdated leftovers, not a live page. Do not use them as a reference; copy page structure from a live page such as `html/index.html`.

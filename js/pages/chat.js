@@ -2,21 +2,36 @@ import '../bootstrap.js';
 import { guardAuthenticatedPage } from '../lib/guards.js';
 import { supabase, isSupabaseConfigured } from '../supabase.js';
 import { toast, isSafeImageUrl } from '../lib/dom.js';
+import { createKeyring } from '../lib/keyring.js';
 
 const DEFAULT_AVATAR = '../img/playerAvatar.svg';
 const MESSAGE_LIMIT = 4000;
 const MOBILE_QUERY = '(max-width: 768px)';
 const mobileMedia = window.matchMedia(MOBILE_QUERY);
 
+// Сквозное шифрование: включено по умолчанию. Если WebCrypto/IndexedDB
+// недоступны или ключ не найден, чат работает в легаси-режиме без E2E.
+const E2E_ENABLED = true;
+
 const elements = {
     mainContent: document.getElementById('mainContent'),
     chatHeader: document.getElementById('chatHeader'),
     chatBack: document.getElementById('chatBack'),
+    chatBadge: document.getElementById('chatBadge'),
+    chatBadgeText: document.getElementById('chatBadgeText'),
+    keyNotice: document.getElementById('keyNotice'),
+    keyNoticeText: document.getElementById('keyNoticeText'),
+    keyReset: document.getElementById('keyReset'),
     chatMessages: document.getElementById('chatMessages'),
     messagesEmpty: document.getElementById('messagesEmpty'),
     chatForm: document.getElementById('chatForm'),
     messageInput: document.getElementById('messageInput'),
     sendButton: document.getElementById('sendButton'),
+
+    replyBar: document.getElementById('replyBar'),
+    replyBarAuthor: document.getElementById('replyBarAuthor'),
+    replyBarText: document.getElementById('replyBarText'),
+    replyCancel: document.getElementById('replyCancel'),
 
     friendsList: document.getElementById('friendsList'),
     dialogsEmpty: document.getElementById('dialogsEmpty'),
@@ -27,12 +42,18 @@ const elements = {
 
 const state = {
     user: null,
+    e2e: null,            // экземпляр keyring
+    e2eReady: false,      // готово к шифрованию/расшифровке
     dialogs: [],
     activeId: null,
+    activePeerId: null,   // id собеседника в активном диалоге
     channel: null,
     messagesById: new Map(),
     loadToken: 0,
     sending: false,
+    messageStatus: new Map(), // messageId -> 'sent' | 'read'
+    lastReadAt: new Map(),    // conversationId -> last_read_at (ISO)
+    replyTarget: null,        // { id, author, text }
 };
 
 /* ------------------------------------------------------------------ */
@@ -58,13 +79,94 @@ function setAvatar(img, url) {
     img.src = source;
 }
 
-function formatPreview(body) {
+function formatPreview(body, encVersion) {
+    if (encVersion === 1) return 'Зашифрованное сообщение';
     return String(body ?? '').replace(/\s+/g, ' ').trim();
 }
 
 function timeValue(value) {
     const parsed = Date.parse(value ?? '');
     return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatTime(value) {
+    const date = new Date(value ?? '');
+    if (!Number.isFinite(date.getTime())) return '';
+    return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
+/* ------------------------------------------------------------------ */
+/* Шифрование                                                         */
+/* ------------------------------------------------------------------ */
+
+function updateE2EUI() {
+    const ready = state.e2eReady;
+    const status = state.e2e?.status ?? 'off';
+
+    if (elements.chatBadge) {
+        if (ready) {
+            elements.chatBadge.hidden = false;
+            elements.chatBadge.className = 'chatBadge is-on';
+            elements.chatBadgeText.textContent = 'Сквозное шифрование';
+        } else if (status === 'locked') {
+            elements.chatBadge.hidden = false;
+            elements.chatBadge.className = 'chatBadge is-warn';
+            elements.chatBadgeText.textContent = 'Ключ недоступен';
+        } else {
+            elements.chatBadge.hidden = true;
+        }
+    }
+
+    if (elements.keyNotice) {
+        if (!ready && status === 'locked') {
+            elements.keyNotice.hidden = false;
+            elements.keyNoticeText.textContent =
+                'Приватный ключ не найден в этом браузере. Новые сообщения нельзя отправить, а старые не расшифровать.';
+            if (elements.keyReset) {
+                elements.keyReset.hidden = false;
+            }
+        } else {
+            elements.keyNotice.hidden = true;
+            if (elements.keyReset) {
+                elements.keyReset.hidden = true;
+            }
+        }
+    }
+}
+
+async function initE2E() {
+    if (!E2E_ENABLED) {
+        state.e2eReady = false;
+        updateE2EUI();
+        return;
+    }
+
+    try {
+        state.e2e = await createKeyring(supabase, state.user.id);
+        state.e2eReady = state.e2e.status === 'ready';
+    } catch (error) {
+        console.warn('[e2e] Ключring не инициализирован:', error);
+        state.e2e = null;
+        state.e2eReady = false;
+    }
+
+    updateE2EUI();
+
+    if (state.e2eReady && elements.keyReset) {
+        elements.keyReset.addEventListener('click', async () => {
+            try {
+                await state.e2e.reset();
+                state.e2eReady = state.e2e?.status === 'ready';
+                updateE2EUI();
+                if (state.e2eReady) {
+                    toast('Ключ сброшен. Новый ключ опубликован.', { duration: 3000 });
+                }
+            } catch (error) {
+                console.error('[e2e] Не удалось сбросить ключ:', error);
+                toast('Не удалось сбросить ключ.', { type: 'error', duration: 4000 });
+            }
+        });
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -78,13 +180,10 @@ function setChatView(open) {
     if (!changed) return;
 
     if (open) {
-        // Панель чата могла быть скрыта через display: none — прокручиваем
-        // ленту после того, как она стала видимой.
         requestAnimationFrame(scrollToBottom);
         return;
     }
 
-    // «Назад» на мобильных: убираем фокус, чтобы не висела экранная клавиатура.
     if (elements.messageInput && document.activeElement === elements.messageInput) {
         elements.messageInput.blur();
     }
@@ -163,7 +262,7 @@ async function loadDialogs() {
             .in('conversation_id', conversationIds),
         supabase
             .from('messages')
-            .select('id, conversation_id, sender_id, body, created_at')
+            .select('id, conversation_id, sender_id, body, enc_version, created_at')
             .in('conversation_id', conversationIds)
             .order('created_at', { ascending: false })
             .limit(500),
@@ -197,13 +296,16 @@ async function loadDialogs() {
         return {
             id: row.conversation_id,
             kind: conversation.kind,
+            peerId: otherMember?.profile_id ?? null,
             title: isLobby
                 ? (conversation.lobby?.title || 'Лобби-чат')
                 : displayName(otherProfile),
             avatarUrl: isLobby
                 ? DEFAULT_AVATAR
                 : (otherProfile?.avatar_url || DEFAULT_AVATAR),
-            lastMessage: lastMessage ? formatPreview(lastMessage.body) : '',
+            lastMessage: lastMessage
+                ? formatPreview(lastMessage.body, lastMessage.enc_version)
+                : '',
             lastMessageAt: lastMessage?.created_at ?? conversation.created_at ?? row.joined_at ?? null,
         };
     });
@@ -253,7 +355,7 @@ function updateDialogPreview(conversationId, message) {
     const dialog = state.dialogs.find((item) => item.id === conversationId);
     if (!dialog) return;
 
-    dialog.lastMessage = formatPreview(message.body);
+    dialog.lastMessage = formatPreview(message.body, message.enc_version);
     dialog.lastMessageAt = message.created_at ?? new Date().toISOString();
     sortDialogs();
     renderDialogs();
@@ -268,7 +370,7 @@ function compareMessages(a, b) {
         || String(a.id).localeCompare(String(b.id));
 }
 
-function addMessageToState(message) {
+function addMessageToState(message, peerId) {
     if (!message?.id || state.messagesById.has(message.id)) return false;
 
     state.messagesById.set(message.id, {
@@ -276,9 +378,26 @@ function addMessageToState(message) {
         conversation_id: message.conversation_id,
         sender_id: message.sender_id,
         body: String(message.body ?? ''),
+        enc_version: Number(message.enc_version ?? 0),
+        reply_to_id: message.reply_to_id ?? null,
         created_at: message.created_at ?? new Date().toISOString(),
+        peerId,
     });
     return true;
+}
+
+function resolveMessageText(message) {
+    if (!state.e2eReady || message.enc_version !== 1) {
+        return message.body;
+    }
+
+    const peerId = message.peerId ?? state.activePeerId;
+    if (!peerId) return '[зашифровано]';
+
+    const decrypted = state.e2e.decryptFor(message.conversation_id, peerId, message);
+    if (!decrypted) return '[не удалось расшифровать]';
+
+    return decrypted;
 }
 
 function buildMessageNode(message) {
@@ -287,9 +406,70 @@ function buildMessageNode(message) {
 
     node.classList.add(isOwn ? 'outgoing' : 'incoming');
     node.dataset.messageId = message.id;
-    node.textContent = message.body;
+
+    // Цитата (ответ на сообщение)
+    const quoteEl = node.querySelector('.message__quote');
+    const quoteAuthor = node.querySelector('.message__quoteAuthor');
+    const quoteText = node.querySelector('.message__quoteText');
+    const textEl = node.querySelector('.message__text');
+    const metaEl = node.querySelector('.message__meta');
+    const timeEl = node.querySelector('.message__time');
+    const ticksEl = node.querySelector('.message__ticks');
+    const replyBtn = node.querySelector('.message__reply');
+
+    let displayText = resolveMessageText(message);
+    let isLocked = false;
+
+    if (message.enc_version === 1 && !state.e2eReady) {
+        displayText = '[зашифровано]';
+    } else if (message.enc_version === 1 && !peerCanDecrypt(message)) {
+        displayText = '[не удалось расшифровать]';
+        isLocked = true;
+    }
+
+    if (isLocked) {
+        textEl.classList.add('is-locked');
+    }
+
+    if (message.reply_to_id) {
+        const quoted = state.messagesById.get(message.reply_to_id);
+        if (quoted) {
+            const quotedAuthor = quoted.sender_id === state.user?.id ? 'Вы' : 'Собеседник';
+            quoteAuthor.textContent = quotedAuthor;
+            quoteText.textContent = String(quoted.body ?? '').slice(0, 120);
+            quoteEl.hidden = false;
+        } else {
+            quoteAuthor.textContent = 'Сообщение';
+            quoteText.textContent = '[неизвестное сообщение]';
+            quoteEl.hidden = false;
+        }
+    } else {
+        quoteEl.hidden = true;
+    }
+
+    textEl.textContent = displayText;
+    timeEl.textContent = formatTime(message.created_at);
+
+    // Подтверждения только для своих сообщений
+    if (isOwn) {
+        ticksEl.hidden = false;
+        const status = state.messageStatus.get(message.id) ?? 'sent';
+        ticksEl.classList.toggle('is-read', status === 'read');
+    } else {
+        ticksEl.hidden = true;
+    }
+
+    replyBtn.addEventListener('click', () => {
+        setReplyTarget(message);
+    });
 
     return node;
+}
+
+function peerCanDecrypt(message) {
+    // Если мы не можем расшифровать — keyring вернёт null при реальной
+    // попытке, но здесь делаем быструю проверку без сети.
+    return state.e2eReady && !!state.e2e;
 }
 
 function updateMessagesEmpty() {
@@ -335,6 +515,54 @@ function appendMessageNode(message) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Подтверждения прочтения                                            */
+/* ------------------------------------------------------------------ */
+
+async function markRead(conversationId = state.activeId) {
+    if (!conversationId || !state.user) return;
+
+    try {
+        const { data, error } = await supabase.rpc('mark_conversation_read', {
+            p_conversation_id: conversationId,
+        });
+
+        if (error) throw error;
+
+        const readAt = data ?? new Date().toISOString();
+        state.lastReadAt.set(conversationId, readAt);
+        updateReadTicks(conversationId, readAt);
+    } catch (error) {
+        console.warn('[chat] Не удалось обновить last_read_at:', error);
+    }
+}
+
+function updateReadTicks(conversationId, readAt) {
+    if (!readAt) return;
+
+    const readTime = timeValue(readAt);
+    for (const [messageId, message] of state.messagesById) {
+        if (message.sender_id !== state.user?.id) continue;
+        if (message.conversation_id !== conversationId) continue;
+        if (timeValue(message.created_at) <= readTime) {
+            state.messageStatus.set(messageId, 'read');
+        }
+    }
+
+    // Перерисовываем только свои сообщения в активном диалоге
+    if (conversationId === state.activeId) {
+        for (const node of elements.chatMessages.querySelectorAll('.message.outgoing')) {
+            const messageId = node.dataset.messageId;
+            const message = state.messagesById.get(messageId);
+            if (!message) continue;
+            const ticksEl = node.querySelector('.message__ticks');
+            if (ticksEl) {
+                ticksEl.classList.toggle('is-read', state.messageStatus.get(messageId) === 'read');
+            }
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ */
 /* Realtime                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -347,7 +575,7 @@ async function stopRealtime() {
     try {
         await supabase.removeChannel(channel);
     } catch (error) {
-        console.warn('[chat] Не удалось отписаться от канала realtime:', error);
+        console.warn('[chat] Не удалось отписаться от realtime-канала:', error);
     }
 }
 
@@ -368,7 +596,7 @@ function startRealtime(conversationId) {
                 const message = payload?.new;
                 if (!message?.id) return;
 
-                if (addMessageToState(message)) {
+                if (addMessageToState(message, state.activePeerId)) {
                     appendMessageNode(message);
                 }
 
@@ -377,6 +605,25 @@ function startRealtime(conversationId) {
                 if (message.sender_id !== state.user?.id) {
                     markRead(conversationId);
                 }
+            },
+        )
+        .on(
+            'postgres_changes',
+            {
+                event: 'UPDATE',
+                schema: 'public',
+                table: 'conversation_members',
+                filter: `conversation_id=eq.${conversationId}`,
+            },
+            (payload) => {
+                const record = payload?.new;
+                if (!record || record.profile_id === state.user?.id) return;
+
+                const readAt = record.last_read_at;
+                if (!readAt) return;
+
+                state.lastReadAt.set(conversationId, readAt);
+                updateReadTicks(conversationId, readAt);
             },
         )
         .subscribe((status) => {
@@ -388,19 +635,40 @@ function startRealtime(conversationId) {
     state.channel = channel;
 }
 
-function markRead(conversationId = state.activeId) {
-    if (!conversationId || !state.user) return;
+/* ------------------------------------------------------------------ */
+/* Ответ на сообщение                                                 */
+/* ------------------------------------------------------------------ */
 
-    supabase
-        .from('conversation_members')
-        .update({ last_read_at: new Date().toISOString() })
-        .eq('conversation_id', conversationId)
-        .eq('profile_id', state.user.id)
-        .then(({ error }) => {
-            if (error) {
-                console.warn('[chat] Не удалось обновить last_read_at:', error);
-            }
-        });
+function setReplyTarget(message) {
+    const author = message.sender_id === state.user?.id ? 'Вы' : 'Собеседник';
+    const text = resolveMessageText(message);
+
+    state.replyTarget = {
+        id: message.id,
+        author,
+        text: String(text ?? '').slice(0, 200),
+    };
+
+    if (elements.replyBarAuthor) {
+        elements.replyBarAuthor.textContent = state.replyTarget.author;
+    }
+    if (elements.replyBarText) {
+        elements.replyBarText.textContent = state.replyTarget.text;
+    }
+    if (elements.replyBar) {
+        elements.replyBar.hidden = false;
+    }
+
+    if (elements.messageInput) {
+        elements.messageInput.focus();
+    }
+}
+
+function clearReplyTarget() {
+    state.replyTarget = null;
+    if (elements.replyBar) {
+        elements.replyBar.hidden = true;
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -432,18 +700,20 @@ async function selectConversation(conversationId) {
     const dialog = state.dialogs.find((item) => item.id === conversationId);
     if (!dialog) return;
 
-    // На мобильных сразу переключаемся на экран чата, не дожидаясь сети.
     setChatView(true);
 
     const token = ++state.loadToken;
 
     await stopRealtime();
 
-    // Пока отписывались от старого канала, пользователь мог выбрать другой диалог.
     if (token !== state.loadToken) return;
 
     state.activeId = conversationId;
+    state.activePeerId = dialog.peerId ?? null;
     state.messagesById = new Map();
+    state.messageStatus.clear();
+    state.lastReadAt.delete(conversationId);
+    clearReplyTarget();
     renderFeed();
     highlightDialog(conversationId);
     updateUrl(conversationId);
@@ -456,11 +726,9 @@ async function selectConversation(conversationId) {
     startRealtime(conversationId);
 
     try {
-        // Берём последние 200 сообщений (свежие первыми), а renderFeed()
-        // сортирует их по возрастанию времени для хронологической ленты.
         const { data, error } = await supabase
             .from('messages')
-            .select('id, conversation_id, sender_id, body, created_at')
+            .select('id, conversation_id, sender_id, body, enc_version, reply_to_id, created_at')
             .eq('conversation_id', conversationId)
             .order('created_at', { ascending: false })
             .limit(200);
@@ -469,7 +737,7 @@ async function selectConversation(conversationId) {
         if (token !== state.loadToken || state.activeId !== conversationId) return;
 
         for (const message of data ?? []) {
-            addMessageToState(message);
+            addMessageToState(message, state.activePeerId);
         }
 
         renderFeed();
@@ -497,18 +765,53 @@ async function handleSend(event) {
     const body = String(elements.messageInput?.value ?? '').trim().slice(0, MESSAGE_LIMIT);
     if (!body) return;
 
+    // При включённом E2E и неготовом ключе — отправка невозможна.
+    if (state.e2eReady === false && E2E_ENABLED && state.e2e?.status === 'locked') {
+        toast('Невозможно отправить: приватный ключ недоступен.', { type: 'error', duration: 4000 });
+        return;
+    }
+
     state.sending = true;
     if (elements.sendButton) elements.sendButton.disabled = true;
 
+    const messageId = crypto.randomUUID?.() ?? String(Date.now());
+    const now = new Date().toISOString();
+
     try {
+        let insertBody = body;
+        let encVersion = 0;
+
+        if (state.e2eReady && state.activePeerId) {
+            const encrypted = await state.e2e.encryptFor(
+                state.activeId,
+                state.activePeerId,
+                {
+                    conversationId: state.activeId,
+                    senderId: state.user.id,
+                    messageId,
+                    text: body,
+                },
+            );
+
+            if (encrypted) {
+                insertBody = encrypted;
+                encVersion = 1;
+            } else {
+                throw new Error('Не удалось зашифровать сообщение.');
+            }
+        }
+
         const { data, error } = await supabase
             .from('messages')
             .insert({
+                id: messageId,
                 conversation_id: state.activeId,
                 sender_id: state.user.id,
-                body,
+                body: insertBody,
+                enc_version: encVersion,
+                reply_to_id: state.replyTarget?.id ?? null,
             })
-            .select('id, conversation_id, sender_id, body, created_at')
+            .select('id, conversation_id, sender_id, body, enc_version, reply_to_id, created_at')
             .single();
 
         if (error) throw error;
@@ -517,13 +820,26 @@ async function handleSend(event) {
             elements.messageInput.value = '';
         }
 
-        if (data && data.conversation_id === state.activeId) {
-            if (addMessageToState(data)) {
-                appendMessageNode(data);
-            }
-            updateDialogPreview(data.conversation_id, data);
+        clearReplyTarget();
+
+        const inserted = {
+            id: data.id,
+            conversation_id: data.conversation_id,
+            sender_id: data.sender_id,
+            body: data.body,
+            enc_version: data.enc_version,
+            reply_to_id: data.reply_to_id ?? null,
+            created_at: data.created_at ?? now,
+            peerId: state.activePeerId,
+        };
+
+        state.messageStatus.set(data.id, 'sent');
+
+        if (addMessageToState(inserted, state.activePeerId)) {
+            appendMessageNode(inserted);
         }
 
+        updateDialogPreview(data.conversation_id, inserted);
         scrollToBottom();
     } catch (error) {
         console.error('[chat] Не удалось отправить сообщение:', error);
@@ -550,8 +866,6 @@ function bindEvents() {
         const conversationId = block.dataset.conversationId;
         if (!conversationId) return;
 
-        // Повторный выбор активного диалога на мобильных возвращает из списка
-        // в уже открытый чат, не перезагружая его.
         if (conversationId === state.activeId) {
             setChatView(true);
             return;
@@ -565,6 +879,13 @@ function bindEvents() {
     });
 
     elements.chatForm?.addEventListener('submit', handleSend);
+
+    elements.replyCancel?.addEventListener('click', () => {
+        clearReplyTarget();
+        if (elements.messageInput) {
+            elements.messageInput.focus();
+        }
+    });
 
     window.addEventListener('pagehide', () => {
         stopRealtime();
@@ -585,6 +906,8 @@ async function initChat(session) {
     bindViewportHeight();
     setComposerEnabled(false);
 
+    await initE2E();
+
     try {
         await loadDialogs();
     } catch (error) {
@@ -602,8 +925,6 @@ async function initChat(session) {
 
     const requestedId = new URLSearchParams(window.location.search).get('conversation');
     const requestedDialog = state.dialogs.find((dialog) => dialog.id === requestedId) ?? null;
-    // На мобильных стартовый экран — список диалогов; чат открывается только
-    // по явному выбору или по ссылке ?conversation=...
     const fallbackDialog = mobileMedia.matches ? null : (state.dialogs[0] ?? null);
     const target = requestedDialog ?? fallbackDialog;
 

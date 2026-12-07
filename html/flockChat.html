@@ -43,11 +43,34 @@
         <section id="chat" class="chatPanel" aria-label="Чат">
             <div class="chatHeaderBar">
                 <button id="chatBack" class="chatBack" type="button" aria-label="Назад к диалогам">←</button>
-                <h1 id="chatHeader">Flock Chat</h1>
+                <div class="chatHeaderText">
+                    <h1 id="chatHeader">Flock Chat</h1>
+                    <p id="chatBadge" class="chatBadge" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <rect x="4" y="10" width="16" height="10" rx="2"/>
+                            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                        </svg>
+                        <span id="chatBadgeText">Сквозное шифрование</span>
+                    </p>
+                </div>
+            </div>
+
+            <div id="keyNotice" class="chatNotice" hidden>
+                <span id="keyNoticeText" class="chatNotice__text"></span>
+                <button id="keyReset" class="chatNotice__button" type="button" hidden>Сбросить ключ</button>
             </div>
 
             <div id="chatMessages" class="chatMessages">
                 <p id="messagesEmpty" class="chatEmpty">Выберите диалог из списка</p>
+            </div>
+
+            <div id="replyBar" class="replyBar" hidden>
+                <div class="replyBar__body">
+                    <span class="replyBar__title">Ответ</span>
+                    <span id="replyBarAuthor" class="replyBar__author"></span>
+                    <span id="replyBarText" class="replyBar__text"></span>
+                </div>
+                <button id="replyCancel" class="replyBar__cancel" type="button" aria-label="Отменить ответ">✕</button>
             </div>
 
             <form id="chatForm" class="chatInput">
@@ -69,7 +92,18 @@
 
         <!--Шаблон пузырька сообщения-->
         <template id="messageTemplate">
-            <div class="message"></div>
+            <div class="message">
+                <div class="message__quote" hidden>
+                    <span class="message__quoteAuthor"></span>
+                    <span class="message__quoteText"></span>
+                </div>
+                <div class="message__text"></div>
+                <div class="message__meta">
+                    <time class="message__time"></time>
+                    <span class="message__ticks" hidden></span>
+                    <button class="message__reply" type="button" title="Ответить" aria-label="Ответить на сообщение">↩</button>
+                </div>
+            </div>
         </template>
     </main>
 
