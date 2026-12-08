@@ -24,6 +24,15 @@ const PROVIDERS = {
 };
 const PROVIDER_ORDER = ['steam', 'epic'];
 
+const DECENCY_REASONS = {
+    insult: 'Оскорбления и токсичность',
+    cheating: 'Читы или нечестная игра',
+    scam: 'Мошенничество',
+    spam: 'Спам и реклама',
+    inappropriate: 'Неприемлемый контент',
+    other: 'Другое',
+};
+
 const elements = {
     avatar: document.getElementById('accountAvatar'),
     avatarEdit: document.getElementById('avatarEditButton'),
@@ -44,6 +53,11 @@ const elements = {
     friendsList: document.getElementById('friendsList'),
     friendsEmpty: document.getElementById('friendsEmpty'),
     friendTemplate: document.getElementById('friendItemTemplate'),
+
+    decencyHistory: document.getElementById('decencyHistory'),
+    decencyHistoryEmpty: document.getElementById('decencyHistoryEmpty'),
+    decencyTemplate: document.getElementById('decencyEventTemplate'),
+    moderationLink: document.getElementById('moderationLink'),
 
     gamesGrid: document.getElementById('gamesGrid'),
     gamesHint: document.getElementById('gamesHint'),
@@ -89,6 +103,7 @@ const state = {
     profileGames: new Map(),
     linked: new Map(),
     friends: [],
+    decencyEvents: [],
     linkedProvider: null,
     gameId: null,
 };
@@ -447,9 +462,96 @@ function renderFriends() {
         const name = node.querySelector('.friendName');
         if (name) name.textContent = friendName(friend);
 
+        if (node instanceof HTMLAnchorElement) {
+            node.href = `playerPage.html?id=${encodeURIComponent(friend.id)}`;
+            node.setAttribute('aria-label', `Открыть профиль ${friendName(friend)}`);
+        }
+
         node.title = friend.username ? `@${friend.username}` : friendName(friend);
         elements.friendsList.append(node);
     }
+}
+
+/* ------------------------------------------------------------------ */
+/* История порядочности                                               */
+/* ------------------------------------------------------------------ */
+
+function formatHistoryDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    });
+}
+
+function renderDecencyHistory() {
+    if (!elements.decencyHistory) return;
+
+    elements.decencyHistory.textContent = '';
+    elements.decencyHistoryEmpty.hidden = state.decencyEvents.length > 0;
+    elements.decencyHistory.hidden = state.decencyEvents.length === 0;
+
+    if (state.decencyEvents.length === 0) return;
+
+    for (const event of state.decencyEvents) {
+        const node = elements.decencyTemplate.content.firstElementChild.cloneNode(true);
+        const delta = Number(event.delta);
+        const created = formatHistoryDate(event.created_at);
+        const expires = event.expires_at ? formatHistoryDate(event.expires_at) : '';
+
+        const reason = node.querySelector('.decencyEventReason');
+        if (reason) {
+            reason.textContent = DECENCY_REASONS[event.reason] || 'Нарушение';
+        }
+
+        const meta = node.querySelector('.decencyEventMeta');
+        if (meta) {
+            const parts = [];
+            if (created) parts.push(`Штраф от ${created}`);
+            if (expires && new Date(event.expires_at).getTime() > Date.now()) {
+                parts.push(`действует до ${expires}`);
+            } else if (expires) {
+                parts.push('срок истёк');
+            }
+            meta.textContent = parts.join(' · ');
+        }
+
+        const amount = node.querySelector('.decencyEventDelta');
+        if (amount) {
+            amount.textContent = Number.isFinite(delta) && delta > 0 ? `+${delta}` : String(delta);
+            amount.classList.toggle('decencyEventDelta--positive', Number.isFinite(delta) && delta > 0);
+        }
+
+        elements.decencyHistory.append(node);
+    }
+}
+
+async function loadDecencyHistory() {
+    const { data, error } = await supabase
+        .from('decency_events')
+        .select('id, delta, reason, created_at, expires_at')
+        .eq('profile_id', state.user.id)
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+    if (error) throw error;
+
+    state.decencyEvents = data ?? [];
+    renderDecencyHistory();
+}
+
+async function loadModeratorStatus() {
+    if (!elements.moderationLink) return;
+
+    const { data, error } = await supabase.rpc('is_moderator');
+    if (error) {
+        console.warn('[account] Не удалось проверить права модератора:', error);
+        return;
+    }
+
+    elements.moderationLink.hidden = data !== true;
 }
 
 async function handleAvatarChange(event) {
@@ -905,6 +1007,8 @@ async function loadAccount() {
         loadGames(),
         loadLinkedAccounts(),
         loadFriends(),
+        loadDecencyHistory(),
+        loadModeratorStatus(),
     ]);
     const failed = results.filter((result) => result.status === 'rejected');
 

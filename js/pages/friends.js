@@ -55,6 +55,15 @@ function setAvatar(img, url) {
     img.src = source;
 }
 
+function setProfileLinks(node, profileId) {
+    if (!node || !profileId) return;
+
+    const href = `playerPage.html?id=${encodeURIComponent(profileId)}`;
+    node.querySelectorAll('[data-profile-link]').forEach((link) => {
+        link.href = href;
+    });
+}
+
 function setBusy(button, busy, busyText, idleText) {
     if (!button) return;
     button.disabled = busy;
@@ -112,6 +121,7 @@ async function loadIncoming() {
             node.dataset.requesterId = row.requester_id;
 
             setAvatar(node.querySelector('.friendAvatar'), requester.avatar_url);
+            setProfileLinks(node, row.requester_id);
             node.querySelector('.nickname').textContent = friendName(requester);
             node.querySelector('.decencyAmount').textContent = formatDecency(requester.decency_score);
 
@@ -152,6 +162,7 @@ async function loadOutgoing() {
             node.dataset.addresseeId = row.addressee_id;
 
             setAvatar(node.querySelector('.friendAvatar'), addressee.avatar_url);
+            setProfileLinks(node, row.addressee_id);
             node.querySelector('.nickname').textContent = friendName(addressee);
             node.querySelector('.decencyAmount').textContent = formatDecency(addressee.decency_score);
 
@@ -203,6 +214,7 @@ async function loadFriends() {
             node.dataset.requestId = friend.requestId;
 
             setAvatar(node.querySelector('.friendAvatar'), friend.avatar_url);
+            setProfileLinks(node, friend.id);
             node.querySelector('.nickname').textContent = friendName(friend);
             node.querySelector('.decencyAmount').textContent = formatDecency(friend.decency_score);
 
@@ -291,6 +303,7 @@ async function handleSearch() {
                 node.dataset.profileId = profile.id;
 
                 setAvatar(node.querySelector('.friendAvatar'), profile.avatar_url);
+                setProfileLinks(node, profile.id);
                 node.querySelector('.nickname').textContent = friendName(profile);
                 node.querySelector('.decencyAmount').textContent = formatDecency(profile.decency_score);
                 applyConnectionState(

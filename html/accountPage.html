@@ -131,6 +131,25 @@
                     <div class="gamesGrid" id="gamesGrid"></div>
                     <p class="gamesEmpty" id="gamesEmpty" hidden>Список игр пока пуст.</p>
                 </section>
+
+                <!-- История порядочности -->
+                <section class="card accountPanel decencySection" aria-labelledby="decencyHistoryTitle">
+                    <div class="accountPanel__head">
+                        <div>
+                            <h2 class="accountPanel__title" id="decencyHistoryTitle">История порядочности</h2>
+                            <p class="accountPanel__lead">
+                                Баллы снижаются только после жалобы, которую подтвердил
+                                модератор. Штраф действует 180 дней, затем баллы возвращаются.
+                            </p>
+                        </div>
+                        <a class="accountPanel__action" id="moderationLink" href="moderationPage.html" hidden>Модерация</a>
+                    </div>
+
+                    <p class="gamesEmpty" id="decencyHistoryEmpty" hidden>
+                        Штрафов нет — история чистая.
+                    </p>
+                    <div class="decencyHistory" id="decencyHistory"></div>
+                </section>
             </div>
 
             <div class="accountSidebar">
@@ -158,10 +177,10 @@
 
     <!-- Шаблоны повторяющихся элементов -->
     <template id="friendItemTemplate">
-        <div class="friendItem">
+        <a class="friendItem" data-profile-link>
             <img src="../img/playerAvatar.svg" alt="" class="friendAvatar">
             <span class="friendName"></span>
-        </div>
+        </a>
     </template>
 
     <template id="gameItemTemplate">
@@ -175,6 +194,16 @@
                 <span class="gameMeta" hidden></span>
             </span>
         </button>
+    </template>
+
+    <template id="decencyEventTemplate">
+        <div class="decencyEvent">
+            <div class="decencyEventText">
+                <p class="decencyEventReason"></p>
+                <p class="decencyEventMeta"></p>
+            </div>
+            <span class="decencyEventDelta"></span>
+        </div>
     </template>
 
     <!-- Диалог редактирования профиля -->

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D1015">
+    <link rel="icon" type="image/png" href="../img/flockLogo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Flock — модерация жалоб</title>
+    <link rel="stylesheet" type="text/css" href="../css/base.css">
+    <link rel="stylesheet" type="text/css" href="../css/moderationStyles.css">
+</head>
+<body>
+    <!--Шапка сайта: рендерится из js/components/header.js-->
+    <header></header>
+
+    <!--Основной контент-->
+    <main id="mainContent" class="moderationPage container">
+        <div class="moderationHead">
+            <span class="eyebrow">Модерация</span>
+            <h1 class="moderationTitle">Жалобы игроков</h1>
+            <p class="moderationLead">
+                Проверяйте жалобы и принимайте решения. Баллы порядочности меняются
+                только после подтверждения — до этого игрок ничего не теряет.
+            </p>
+        </div>
+
+        <p id="moderationLoading" class="moderationState">Проверяем права доступа…</p>
+
+        <section id="moderationDenied" class="moderationState moderationState--denied" hidden>
+            <h2 class="moderationState__title">Раздел доступен только модераторам</h2>
+            <p class="moderationState__text">
+                Если вы считаете, что это ошибка, попросите администратора выдать
+                роль модератора для вашего аккаунта.
+            </p>
+            <a class="btn btn--secondary" href="accountPage.html">Вернуться в профиль</a>
+        </section>
+
+        <div id="moderationApp" hidden>
+            <div class="moderationToolbar">
+                <label class="moderationFilter" for="statusFilter">
+                    <span class="moderationFilter__label">Статус</span>
+                    <select id="statusFilter" class="moderationSelect">
+                        <option value="pending">Ожидают проверки</option>
+                        <option value="reviewing">В работе</option>
+                        <option value="upheld">Подтверждённые</option>
+                        <option value="rejected">Отклонённые</option>
+                        <option value="duplicate">Дубликаты</option>
+                        <option value="all">Все жалобы</option>
+                    </select>
+                </label>
+                <button type="button" class="btn btn--secondary" id="refreshButton">Обновить</button>
+            </div>
+
+            <p id="moderationEmpty" class="moderationState" hidden>Жалоб с таким статусом нет.</p>
+            <div id="reportList" class="reportList"></div>
+        </div>
+    </main>
+
+    <!-- Карточка жалобы в очереди -->
+    <template id="reportCardTemplate">
+        <article class="reportCard" data-report-id="">
+            <div class="reportCard__head">
+                <span class="reportStatus" data-status></span>
+                <span class="reportReason"></span>
+                <time class="reportDate"></time>
+            </div>
+            <p class="reportTarget">На игрока <a data-target-link></a></p>
+            <p class="reportDetails" hidden></p>
+            <div class="reportCard__foot">
+                <span class="reportReporter"></span>
+                <button type="button" class="btn btn--secondary" data-action="open">Рассмотреть</button>
+            </div>
+        </article>
+    </template>
+
+    <!-- Диалог рассмотрения -->
+    <dialog id="reportDialog" class="moderationDialog" aria-labelledby="reportDialogTitle">
+        <div class="moderationDialogBody">
+            <div class="dialogHead">
+                <h2 class="dialogTitle" id="reportDialogTitle">Рассмотрение жалобы</h2>
+                <p class="dialogHint" id="dialogStatusHint"></p>
+            </div>
+
+            <div class="reportDetailGrid">
+                <div class="reportDetail">
+                    <span class="reportDetail__label">На игрока</span>
+                    <a class="reportDetail__value reportDetail__link" id="detailTarget" target="_blank" rel="noopener"></a>
+                </div>
+                <div class="reportDetail">
+                    <span class="reportDetail__label">Порядочность цели</span>
+                    <span class="reportDetail__value" id="detailDecency"></span>
+                </div>
+                <div class="reportDetail">
+                    <span class="reportDetail__label">Жалобщик</span>
+                    <span class="reportDetail__value" id="detailReporter"></span>
+                </div>
+                <div class="reportDetail">
+                    <span class="reportDetail__label">Создана</span>
+                    <span class="reportDetail__value" id="detailCreated"></span>
+                </div>
+            </div>
+
+            <div class="reportDetail">
+                <span class="reportDetail__label">Причина</span>
+                <p class="reportDetail__text" id="detailReason"></p>
+            </div>
+
+            <div class="reportDetail">
+                <span class="reportDetail__label">Описание</span>
+                <p class="reportDetail__text" id="detailDetails"></p>
+            </div>
+
+            <label class="formField" for="decisionSeverity">
+                <span class="formLabel">Тяжесть нарушения</span>
+                <select id="decisionSeverity" class="moderationSelect">
+                    <option value="1">Лёгкое — штраф 500</option>
+                    <option value="2">Серьёзное — штраф 1 000</option>
+                    <option value="3">Тяжёлое — штраф 2 000</option>
+                </select>
+            </label>
+
+            <label class="formField" for="decisionNote">
+                <span class="formLabel">Комментарий модератора (необязательно)</span>
+                <textarea id="decisionNote" rows="3" maxlength="1000" placeholder="Почему решение такое…"></textarea>
+            </label>
+
+            <p class="formMessage" id="decisionMessage" role="alert" hidden></p>
+
+            <div class="moderationActions">
+                <button type="button" class="btn btn--secondary" data-close-dialog>Закрыть</button>
+                <button type="button" class="btn btn--ghost" data-resolution="reviewing">В работу</button>
+                <button type="button" class="btn btn--ghost" data-resolution="duplicate">Дубликат</button>
+                <button type="button" class="btn btn--ghost" data-resolution="rejected">Отклонить</button>
+                <button type="button" class="btn btn--primary" data-resolution="upheld">Подтвердить</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!--Подвал: рендерится из js/components/footer.js-->
+    <footer id="footerContent"></footer>
+    <script type="module" src="../js/pages/moderation.js"></script>
+</body>
+</html>

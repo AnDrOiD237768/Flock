@@ -1,0 +1,426 @@
+/* ==========================================================================
+   Flock — страница модерации жалоб (html/moderationPage.html)
+   Общие токены, кнопки, инпуты и карточки — в css/base.css.
+   Здесь только очередь жалоб и диалог рассмотрения.
+   ========================================================================== */
+
+.moderationPage {
+    padding-block: 28px 72px;
+}
+
+.moderationHead {
+    max-width: 760px;
+    margin-bottom: 22px;
+}
+
+.moderationTitle {
+    margin-top: 6px;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.moderationLead {
+    margin-top: 10px;
+    color: var(--color-text-muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.moderationState {
+    padding: 40px 24px;
+    color: var(--color-text-muted);
+    text-align: center;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.moderationState--denied {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.moderationState__title {
+    color: var(--color-text);
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 600;
+}
+
+.moderationState__text {
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   Панель фильтров
+   -------------------------------------------------------------------------- */
+.moderationToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.moderationFilter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 220px;
+}
+
+.moderationFilter__label {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.moderationSelect {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    color: var(--color-text);
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    outline: none;
+}
+
+.moderationSelect:focus-visible {
+    border-color: var(--color-accent-border);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Очередь жалоб
+   -------------------------------------------------------------------------- */
+.reportList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.reportCard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition:
+        border-color var(--transition),
+        background-color var(--transition);
+}
+
+.reportCard:hover {
+    background-color: var(--color-surface-2);
+    border-color: var(--color-border-strong);
+}
+
+.reportCard__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.reportStatus {
+    padding: 3px 9px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background-color: var(--color-surface-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+}
+
+.reportStatus[data-status="pending"] {
+    color: #F2C94C;
+    border-color: rgba(242, 201, 76, 0.35);
+    background-color: rgba(242, 201, 76, 0.1);
+}
+
+.reportStatus[data-status="reviewing"] {
+    color: #6CB6FF;
+    border-color: rgba(108, 182, 255, 0.35);
+    background-color: rgba(108, 182, 255, 0.1);
+}
+
+.reportStatus[data-status="upheld"] {
+    color: var(--color-accent);
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+}
+
+.reportStatus[data-status="rejected"],
+.reportStatus[data-status="duplicate"] {
+    color: var(--color-text-muted);
+}
+
+.reportReason {
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.reportDate {
+    margin-left: auto;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.reportTarget {
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.reportTarget a {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.reportTarget a:hover {
+    color: var(--color-accent);
+}
+
+.reportDetails {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.reportCard__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.reportReporter {
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Диалог рассмотрения
+   -------------------------------------------------------------------------- */
+.moderationDialog {
+    width: min(620px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    color: var(--color-text);
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+    outline: none;
+}
+
+.moderationDialog::backdrop {
+    background-color: rgba(8, 10, 14, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.moderationDialogBody {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+}
+
+.dialogHead {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dialogTitle {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.dialogHint {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.reportDetailGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.reportDetail {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px 14px;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.reportDetail__label {
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.reportDetail__value {
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.reportDetail__link {
+    text-decoration: none;
+}
+
+.reportDetail__link:hover {
+    color: var(--color-accent);
+}
+
+.reportDetail__text {
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.formField {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.formLabel {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.formField textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 12px;
+    color: var(--color-text);
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    resize: vertical;
+}
+
+.formField textarea:focus-visible {
+    border-color: var(--color-accent-border);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.formMessage {
+    padding: 10px 12px;
+    color: var(--color-danger);
+    font-size: 13px;
+    line-height: 1.5;
+    background-color: rgba(255, 107, 107, 0.08);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    border-radius: var(--radius-sm);
+}
+
+.moderationActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.moderationActions .btn:disabled,
+.moderationActions .btn[disabled] {
+    opacity: 0.55;
+    box-shadow: none;
+    transform: none;
+    cursor: default;
+}
+
+/* --------------------------------------------------------------------------
+   Адаптив: 1024 / 768 / 480
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+    .moderationPage {
+        padding-block: 20px 56px;
+    }
+
+    .reportDetailGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .reportDate {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .moderationToolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .moderationFilter {
+        min-width: 0;
+    }
+
+    .reportCard {
+        padding: 14px;
+    }
+
+    .reportCard__foot {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .reportCard__foot .btn {
+        width: 100%;
+    }
+
+    .moderationDialogBody {
+        padding: 20px;
+    }
+
+    .moderationActions {
+        flex-direction: column-reverse;
+    }
+
+    .moderationActions .btn {
+        width: 100%;
+    }
+}

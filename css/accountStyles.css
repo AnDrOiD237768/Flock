@@ -546,6 +546,72 @@
 }
 
 /* --------------------------------------------------------------------------
+   7.1. История порядочности
+   -------------------------------------------------------------------------- */
+.accountPanel__action {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    color: var(--color-accent);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    background-color: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+}
+
+.accountPanel__action:hover {
+    background-color: rgba(46, 197, 109, 0.2);
+}
+
+.decencyHistory {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.decencyEvent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 14px;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.decencyEventText {
+    min-width: 0;
+}
+
+.decencyEventReason {
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.decencyEventMeta {
+    margin-top: 3px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.decencyEventDelta {
+    flex: 0 0 auto;
+    color: var(--color-danger);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.decencyEventDelta--positive {
+    color: var(--color-accent);
+}
+
+/* --------------------------------------------------------------------------
    8. Сайдбар друзей
    -------------------------------------------------------------------------- */
 .accountFriends {
@@ -594,12 +660,19 @@
     gap: 10px;
     min-width: 0;
     padding: 8px;
+    color: inherit;
+    text-decoration: none;
     border-radius: 10px;
     transition: background-color var(--transition);
 }
 
 .friendItem:hover {
     background-color: rgba(255, 255, 255, 0.04);
+}
+
+.friendItem:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
 }
 
 .friendAvatar {

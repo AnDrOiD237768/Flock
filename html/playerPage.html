@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D1015">
+    <link rel="icon" type="image/png" href="../img/flockLogo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Flock — профиль игрока</title>
+    <link rel="stylesheet" type="text/css" href="../css/base.css">
+    <link rel="stylesheet" type="text/css" href="../css/playerStyles.css">
+</head>
+<body>
+    <!--Шапка сайта: рендерится из js/components/header.js-->
+    <header></header>
+
+    <!--Основной контент-->
+    <main id="mainContent" class="playerPage container">
+        <nav class="playerBack" aria-label="Навигация">
+            <a href="matchPage.html">← Назад к подбору</a>
+        </nav>
+
+        <p id="playerLoading" class="playerState">Загрузка профиля…</p>
+
+        <section id="playerError" class="playerState playerState--error" hidden>
+            <h1 class="playerState__title">Профиль не найден</h1>
+            <p class="playerState__text" id="playerErrorText">
+                Возможно, игрок удалил аккаунт или ссылка устарела.
+            </p>
+            <a class="btn btn--secondary" href="matchPage.html">Вернуться к подбору</a>
+        </section>
+
+        <div id="playerContent" hidden>
+            <!-- Карточка игрока -->
+            <section class="playerHero" aria-label="Карточка профиля">
+                <div class="playerHero__banner" aria-hidden="true"></div>
+                <div class="playerHero__body">
+                    <div class="playerAvatarColumn">
+                        <div class="playerAvatarRing">
+                            <img src="../img/playerAvatar.svg" alt="Аватар" class="playerAvatar" id="playerAvatar">
+                        </div>
+                    </div>
+
+                    <div class="playerText">
+                        <p class="playerNickname" id="playerNickname">Загрузка…</p>
+                        <p class="playerUsername" id="playerUsername"></p>
+
+                        <p class="playerBio" id="playerBio" hidden></p>
+
+                        <div class="playerStats">
+                            <p class="playerDecency">
+                                <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">
+                                <span class="playerDecency__text">Порядочность</span>
+                                <strong id="playerDecency">…</strong>
+                                <span class="playerDecency__label" id="playerDecencyLabel"></span>
+                            </p>
+                        </div>
+
+                        <div class="playerActions" id="playerActions">
+                            <button type="button" class="btn btn--primary" id="playerWrite">Написать</button>
+                            <button type="button" class="btn btn--secondary" id="playerFriend">Добавить в друзья</button>
+                            <button type="button" class="btn btn--ghost" id="playerReport">Пожаловаться</button>
+                            <a class="btn btn--secondary" id="playerEdit" href="accountPage.html" hidden>Редактировать профиль</a>
+                        </div>
+
+                        <p class="playerReportHint" id="playerReportHint" hidden>
+                            Жалоба станет доступна после общего диалога или лобби.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="playerInfoGrid">
+                <!-- Игры -->
+                <section class="card playerPanel" aria-labelledby="playerGamesTitle">
+                    <div class="playerPanel__head">
+                        <h2 class="playerPanel__title" id="playerGamesTitle">Игры</h2>
+                        <p class="playerPanel__lead">Дисциплины, которые игрок добавил в профиль.</p>
+                    </div>
+                    <p class="playerEmpty" id="playerGamesEmpty" hidden>Игры не выбраны.</p>
+                    <div class="playerGames" id="playerGames"></div>
+                </section>
+
+                <!-- Привязанные аккаунты -->
+                <section class="card playerPanel" aria-labelledby="playerLinkedTitle">
+                    <div class="playerPanel__head">
+                        <h2 class="playerPanel__title" id="playerLinkedTitle">Привязанные аккаунты</h2>
+                        <p class="playerPanel__lead">Steam и Epic Games, указанные игроком.</p>
+                    </div>
+                    <p class="playerEmpty" id="playerLinkedEmpty" hidden>Аккаунты не привязаны.</p>
+                    <div class="playerLinked" id="playerLinked"></div>
+                </section>
+            </div>
+
+            <!-- Пояснение к рейтингу -->
+            <section class="card playerDecencyInfo" aria-labelledby="playerDecencyInfoTitle">
+                <div>
+                    <h2 class="playerPanel__title" id="playerDecencyInfoTitle">Как считается порядочность</h2>
+                    <p class="playerDecencyInfo__text">
+                        Максимум — 10 000. Начинается с 10 000 и снижается только после
+                        жалобы, которую модератор подтвердил. Штраф действует 180 дней,
+                        после чего баллы возвращаются.
+                    </p>
+                </div>
+                <p class="playerDecencyInfo__note" id="playerDecencyNote"></p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Шаблоны -->
+    <template id="playerGameTemplate">
+        <article class="playerGameItem">
+            <span class="playerGameLogoWrap">
+                <img class="playerGameLogo" alt="">
+                <span class="playerGameLogoPlaceholder" hidden></span>
+            </span>
+            <div class="playerGameText">
+                <p class="playerGameName"></p>
+                <p class="playerGameMeta" hidden></p>
+            </div>
+        </article>
+    </template>
+
+    <template id="playerLinkedTemplate">
+        <div class="playerLinkedItem">
+            <img class="playerLinkedLogo" alt="">
+            <div class="playerLinkedText">
+                <p class="playerLinkedName"></p>
+                <p class="playerLinkedMeta"></p>
+            </div>
+            <span class="playerLinkedStatus">привязан</span>
+        </div>
+    </template>
+
+    <!-- Диалог жалобы -->
+    <dialog id="reportDialog" class="playerDialog" aria-labelledby="reportDialogTitle">
+        <form id="reportForm" class="playerForm" novalidate>
+            <div class="dialogHead">
+                <h2 class="dialogTitle" id="reportDialogTitle">Пожаловаться на игрока</h2>
+                <p class="dialogHint">
+                    Опишите ситуацию. Жалобу рассмотрит модератор, а баллы снизятся
+                    только после подтверждения.
+                </p>
+            </div>
+
+            <label class="formField" for="reportReason">
+                <span class="formLabel">Причина</span>
+                <select id="reportReason" name="reason" required>
+                    <option value="">Выберите причину</option>
+                    <option value="insult">Оскорбления и токсичность</option>
+                    <option value="cheating">Читы или нечестная игра</option>
+                    <option value="scam">Мошенничество</option>
+                    <option value="spam">Спам и реклама</option>
+                    <option value="inappropriate">Неприемлемый контент</option>
+                    <option value="other">Другое</option>
+                </select>
+            </label>
+
+            <label class="formField" for="reportDetails">
+                <span class="formLabel">Что произошло (необязательно)</span>
+                <textarea id="reportDetails" name="details" rows="4" maxlength="1000" placeholder="Коротко опишите ситуацию…"></textarea>
+            </label>
+
+            <p class="formMessage" id="reportMessage" role="alert" hidden></p>
+            <div class="dialogActions">
+                <button type="button" class="btn btn--secondary" data-close-dialog>Отмена</button>
+                <button type="submit" class="btn btn--primary" id="reportSubmit">Отправить жалобу</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!--Подвал: рендерится из js/components/footer.js-->
+    <footer id="footerContent"></footer>
+    <script type="module" src="../js/pages/player.js"></script>
+</body>
+</html>

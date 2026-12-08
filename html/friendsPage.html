@@ -101,9 +101,11 @@
     <!-- Шаблоны карточек. Заполняются и удаляются из js/pages/friends.js. -->
     <template id="friendCardTemplate">
         <article class="friend friendCard" data-friend-id="">
-            <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            <a class="friendAvatarLink" data-profile-link aria-label="Открыть профиль">
+                <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            </a>
             <div class="friendBody">
-                <p class="nickname"></p>
+                <a class="nickname" data-profile-link></a>
                 <div class="friendMeta">
                     <span class="decencyBadge">
                         <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">
@@ -120,9 +122,11 @@
 
     <template id="incomingRequestTemplate">
         <article class="friend requestCard" data-request-id="" data-requester-id="">
-            <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            <a class="friendAvatarLink" data-profile-link aria-label="Открыть профиль">
+                <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            </a>
             <div class="friendBody">
-                <p class="nickname"></p>
+                <a class="nickname" data-profile-link></a>
                 <div class="friendMeta">
                     <span class="decencyBadge">
                         <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">
@@ -139,9 +143,11 @@
 
     <template id="outgoingRequestTemplate">
         <article class="friend requestCard" data-request-id="" data-addressee-id="">
-            <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            <a class="friendAvatarLink" data-profile-link aria-label="Открыть профиль">
+                <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            </a>
             <div class="friendBody">
-                <p class="nickname"></p>
+                <a class="nickname" data-profile-link></a>
                 <div class="friendMeta">
                     <span class="decencyBadge">
                         <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">
@@ -157,9 +163,11 @@
 
     <template id="searchResultTemplate">
         <article class="friend searchResult" data-profile-id="">
-            <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            <a class="friendAvatarLink" data-profile-link aria-label="Открыть профиль">
+                <img src="../img/playerAvatar.svg" alt="Аватар" class="friendAvatar">
+            </a>
             <div class="friendBody">
-                <p class="nickname"></p>
+                <a class="nickname" data-profile-link></a>
                 <div class="friendMeta">
                     <span class="decencyBadge">
                         <img src="../img/funnyEmoji.svg" alt="" class="decencyEmoji">

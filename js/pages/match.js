@@ -324,6 +324,11 @@ function renderLobbies(lobbies, memberCounts = new Map()) {
             nick.textContent = nickText;
         }
 
+        const profileHref = `playerPage.html?id=${encodeURIComponent(lobby.owner_id)}`;
+        node.querySelectorAll('[data-profile-link]').forEach((link) => {
+            link.href = profileHref;
+        });
+
         const lang = node.querySelector('.playerLang');
         if (lang) {
             lang.textContent = LANGUAGE_LABELS[lobby.language] || lobby.language || '—';
