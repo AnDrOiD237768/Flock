@@ -58,6 +58,7 @@
             <div id="keyNotice" class="chatNotice" hidden>
                 <span id="keyNoticeText" class="chatNotice__text"></span>
                 <button id="keyReset" class="chatNotice__button" type="button" hidden>Сбросить ключ</button>
+                <button id="keyRetry" class="chatNotice__button" type="button" hidden>Повторить</button>
             </div>
 
             <div id="chatMessages" class="chatMessages">
@@ -74,7 +75,10 @@
             </div>
 
             <form id="chatForm" class="chatInput">
-                <input id="messageInput" type="text" placeholder="Выберите диалог..." autocomplete="off" maxlength="4000" disabled />
+                <div class="chatInput__field">
+                    <input id="messageInput" type="text" placeholder="Выберите диалог..." autocomplete="off" disabled />
+                    <span id="messageCounter" class="chatCounter" hidden>0 / 4000</span>
+                </div>
                 <button id="sendButton" class="btn btn--primary sendButton" type="submit" disabled>Отправить</button>
             </form>
         </section>

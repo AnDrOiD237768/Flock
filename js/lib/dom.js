@@ -114,7 +114,7 @@ export function toast(message, { type = 'info', duration = 3000 } = {}) {
         background: isError ? '#3A1414' : isWarn ? '#2A1E0E' : '#1A1A1A',
         color: isError ? '#FFB4B4' : isWarn ? '#F2D38A' : '#EAEAEA',
         border: `1px solid ${isError ? '#A33' : isWarn ? '#E5B567' : '#2EC56D'}`,
-        fontFamily: 'Oswald, sans-serif',
+        fontFamily: 'Manrope, sans-serif',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
         transition: 'opacity 0.2s ease',
     });

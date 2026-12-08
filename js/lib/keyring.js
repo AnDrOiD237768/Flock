@@ -137,8 +137,11 @@ export async function createKeyring(supabase, userId) {
 
             const published = await readPublished();
             if (!published.ok) {
-                // Таблицы ещё нет — миграция 0004 не применена.
-                this.reason = 'missing-schema';
+                // Отличаем «таблицы ещё нет» от сетевой/временной ошибки:
+                // в первом случае это не настроенный сервер, во втором — сбой,
+                // который можно повторить.
+                this.status = published.reason === 'network' ? 'error' : 'off';
+                this.reason = published.reason;
                 return this.status;
             }
 
@@ -161,8 +164,17 @@ export async function createKeyring(supabase, userId) {
 
                 const stored = await ensurePublished(record.publicKey);
                 if (stored !== record.publicKey) {
-                    this.status = stored ? 'locked' : 'error';
-                    this.reason = stored ? 'key-mismatch' : 'publish-failed';
+                    if (stored) {
+                        // Параллельная вкладка успела опубликовать другой ключ:
+                        // своя локальная запись больше не нужна, иначе сброс
+                        // ключа будет путаться между двумя парами.
+                        await removeLocalIdentity(userId);
+                        this.status = 'locked';
+                        this.reason = 'key-mismatch';
+                    } else {
+                        this.status = 'error';
+                        this.reason = 'publish-failed';
+                    }
                     return this.status;
                 }
 
@@ -248,7 +260,15 @@ export async function createKeyring(supabase, userId) {
             }
 
             const key = data?.public_key ?? null;
-            this._peerKeys.set(profileId, { key, at: Date.now() });
+
+            if (key) {
+                this._peerKeys.set(profileId, { key, at: Date.now() });
+            } else {
+                // Не кешируем отсутствие ключа: собеседник мог только что
+                // открыть чат и опубликовать его.
+                this._peerKeys.delete(profileId);
+            }
+
             return key;
         },
 
@@ -328,9 +348,21 @@ export async function createKeyring(supabase, userId) {
             .eq('profile_id', userId)
             .maybeSingle();
 
-        if (error) return { ok: false, key: null };
+        if (error) {
+            const code = String(error.code ?? '');
+            const message = String(error.message ?? '');
+            const missingTable = code === '42P01'
+                || code === 'PGRST205'
+                || /could not find the table|does not exist/i.test(message);
 
-        return { ok: true, key: data?.public_key ?? null };
+            return {
+                ok: false,
+                key: null,
+                reason: missingTable ? 'missing-schema' : 'network',
+            };
+        }
+
+        return { ok: true, key: data?.public_key ?? null, reason: null };
     }
 
     async function ensurePublished(publicKey) {

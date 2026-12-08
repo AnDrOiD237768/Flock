@@ -191,6 +191,7 @@ body {
     align-items: center;
     gap: 5px;
     margin: 0;
+    max-width: 100%;
     color: var(--color-text-muted);
     font-size: 11px;
     font-weight: 600;
@@ -199,10 +200,20 @@ body {
     white-space: nowrap;
 }
 
+#chatBadgeText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .chatBadge svg {
     width: 12px;
     height: 12px;
     flex: 0 0 auto;
+}
+
+.chatBadge.is-plain svg {
+    display: none;
 }
 
 .chatBadge.is-on {
@@ -433,6 +444,8 @@ body {
 .message__ticks {
     display: inline-flex;
     align-items: center;
+    font-size: 12px;
+    letter-spacing: -1px;
     opacity: 0.55;
     transition: opacity var(--transition), color var(--transition);
 }
@@ -519,7 +532,7 @@ body {
    -------------------------------------------------------------------------- */
 .chatInput {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
     flex: 0 0 auto;
     padding: 12px 16px;
@@ -527,10 +540,29 @@ body {
     border-top: 1px solid var(--color-border);
 }
 
-.chatInput input[type="text"] {
+.chatInput__field {
     flex: 1 1 auto;
-    width: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     min-width: 0;
+}
+
+.chatInput__field input[type="text"] {
+    width: 100%;
+    min-width: 0;
+}
+
+.chatCounter {
+    align-self: flex-end;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+.chatCounter.is-warning {
+    color: #E5B567;
 }
 
 .sendButton {
